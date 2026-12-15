@@ -1254,10 +1254,6 @@
         <p>
           คืออะไร ถามเอไอแล้ว มันบอกว่า <em class="text-slate-600">"AI routers (also called AI gateways) act as a single OpenAI-compatible proxy between your application and multiple providers (OpenAI, Anthropic, Google, etc.)."</em> ตามนั่น อันนี้แหล่ะที่บอกว่าตัวจัดการ Provider API Keys อีกที จะงอก จะลบ จะอะไรก็ง่าย โดยไม่ต้องยุ่งกับ Provider API Keys เลย ปล่อยให้มันอยู่ไป
         </p>
-        <figure class="my-5">
-          <img src="https://qu33n1x.github.io/67/ai-gateway-diagram.jpg" alt="แผนภาพ AI Gateway: Your App ใช้ API Key เดียวเรียกผ่าน API Gateway ที่มี Routing, Fallback และ Cost Tracking ไปยัง OpenAI, Anthropic, Google และ DeepSeek" class="w-full rounded-xl border border-slate-200 shadow-sm" loading="lazy">
-          <figcaption class="text-xs text-slate-500 text-center mt-2">แนวคิด AI Gateway: Application ใช้ API Key เดียวเรียกผ่านตัวกลาง ที่ทำ Routing, Fallback และ Cost Tracking ก่อนกระจายไปยัง Provider หลายราย</figcaption>
-        </figure>
         <p>
           มีหลายยี่ห้อ เช่น OpenRouter, OrcaRouter ฯลฯ หรือจะเอา OrcarouterLite มาวางเป็น Local เองยังได้ สมมติว่าใช้ Orcarouter-lite ทำเป็น router local พอสร้าง router เสร็จ หน้าที่คนคุม Provider key ก็จะเอา Provider key ไปยัด (เก็บผ่าน Secret Manager นะ ไม่ใช่แปะ Plaintext ไว้ในไฟล์ config) เพื่อให้ router มัน proxy ไปหา Provider key แปลว่า Agents จาก Provider key ตอบไรมา router มันก็ตอบแบบนั้นไปหา services นั่นแหล่ะ
         </p>
