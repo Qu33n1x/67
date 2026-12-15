@@ -1,0 +1,6 @@
+tmp/
+.env*
+*.log
+__pycache__/
+.DS_Store
+task_notes.md

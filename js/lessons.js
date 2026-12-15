@@ -176,6 +176,22 @@
         },
       },
       {
+        short: "Session & Passkeys", chapter: "insight", title: "หลังเข้าระบบแล้ว: Sessions และ Passkeys",
+        body: [
+          "Password ใช้แค่ตอนยืนยันตัวครั้งแรก หลังจากนั้นระบบทั่วไปจะออก Session หรือ Token มาแทน จึงต้องดูแลมันเหมือนรหัสผ่านอีกชั้นหนึ่ง: มีอายุ, Revoke ได้ทุกอุปกรณ์ และหลุดแล้วกระทบทันที",
+          "Passkeys เป็นทางเลือกที่กำลังแพร่หลาย: เก็บกุญแจไว้ในเครื่องเรา (หรือ Password Manager ที่รองรับ) ยืนยันด้วยลายนิ้วมือ / ใบหน้า / PIN ไม่มี Password เดินทางไปเซิร์ฟเวอร์เลย จึงกัน Phishing ได้ดีกว่า",
+          "เวลาเลือก Password Manager จึงควรดูต่อว่ารองรับการเก็บ Passkeys ไว้ด้วยไหม เพราะมันกำลังกลายเป็นมาตรฐานที่ระบบใหญ่ ๆ ใช้กัน",
+        ],
+        callout: { kind: "tip", text: "Session ที่ไม่มีวันหมดอายุ = รหัสผ่านชุดที่สองที่ไม่มีใครจำได้ ตั้ง Expiration และ Revoke ได้เสมอ" },
+        changes: ["+ Sessions", "+ Passkeys"],
+        metrics: { audit: ["yes", "ok"], salt: ["random", "ok"], mfa: ["on", "ok"] },
+        scene: {
+          entities: patch(pm, { you: { state: "ok" }, cloud: { state: "safe" }, mfa: E("phone", 0, 5.4, "MFA / Passkey", { icon: "phone" }) }),
+          links: [link("you", "app"), link("app", "cloud"), link("mfa", "you", { dash: true })],
+          flows: [flow(["app", "cloud"], "sealed", { rate: 0.5 })],
+        },
+      },
+      {
         short: "หลักการ + มาตรฐาน", chapter: "summary", title: "สรุปด้วยหลักการและมาตรฐานอ้างอิง",
         body: [
           "ทุกอย่างในบทนี้ย่อยกลับเป็นหลักการพื้นฐานได้ ใช้เป็นตัวชี้วัดตอนเลือกผลิตภัณฑ์หรือคุยกับทีม Security ได้เลย",
@@ -192,6 +208,8 @@
           ["OWASP Password Storage Cheat Sheet", "การเก็บรหัสผ่าน, KDF, Salt"],
           ["OWASP Cryptographic Storage Cheat Sheet", "การเข้ารหัสข้อมูลและการจัดการ Key"],
           ["ISO/IEC 27001:2022", "A.5.15 Access Control, A.5.17 Authentication Information, A.8.5 Secure Authentication"],
+          ["NIST SP 800-63C-4", "Synced / Passkey Authenticators (federation and passkey guidance)"],
+          ["RFC 9110", "HTTP Semantics (Sessions, Cookies, Authentication schemes)"],
         ],
         metrics: { audit: ["yes", "ok"], salt: ["random", "ok"], mfa: ["on", "ok"] },
         scene: {
@@ -342,6 +360,8 @@
           ["NIST SP 800-57 Part 1 Rev. 5", "Recommendation for Key Management"],
           ["OWASP Secrets Management Cheat Sheet", "แนวทางเก็บ แชร์ และ Rotate Secret"],
           ["ISO/IEC 27001:2022", "A.5.15, A.5.16, A.5.18 และ A.8.2"],
+          ["OWASP Session Management Cheat Sheet", "การสร้าง จัดเก็บ และ Revoke Session อย่างปลอดภัย"],
+          ["NIST SP 800-63B-4", "Authenticator Assurance: ความยากง่ายในการยืนยันตัวตนของผู้รับ"],
         ],
         metrics: { who: ["1", "ok"], log: ["yes", "ok"], ttl: ["short", "ok"] },
         scene: {
@@ -433,6 +453,9 @@
         ],
         refs: [
           ["GitHub: VariableAssignTechnology/agentic-ai-gateway", "Production-grade LLM routing with automatic fallbacks and multi-provider support"],
+          ["RFC 9110 / RFC 9111", "HTTP Semantics และ HTTP Caching: เส้นทางข้อมูลระหว่าง Client, Gateway และ Origin"],
+          ["OWASP Transport Layer Protection Cheat Sheet", "Encryption in Transit (TLS) สำหรับการเชื่อมต่อไปยัง Provider"],
+          ["NIST SP 800-57 Part 1 Rev. 5", "Encryption at Rest: การจัดการ Key ของข้อมูลที่เก็บใน Router / Secrets Manager"],
         ],
         callout: { kind: "tip", text: "แนวคิดคือให้ Router เป็นตัวจัดการ Provider API Keys แทน Services ทั้งหมด" },
         changes: ["+ AI Router"],
@@ -484,6 +507,7 @@
         body: [
           "Router รวมการเรียกไว้ที่เดียว จึงเอา Monitoring / Logging มาต่อได้ เช่น Langfuse หรือระบบ Observability อื่น ดูได้ว่า Service ไหนเรียก Model อะไร ใช้ Token เท่าไหร่ ค่าใช้จ่ายเท่าไหร่ มี Request ผิดปกติไหม",
           "ถ้าต้องการเก็บ Prompt / Response เพื่อวิเคราะห์ Sessions ก็ทำได้ตามรูปแบบการ Integrate แต่ระวัง Sensitive Data, PII และสิทธิ์การเข้าถึง Logs เพราะการเก็บ Prompt กับ Response เท่ากับสร้างแหล่งรวมข้อมูลสำคัญอีกแห่งหนึ่ง",
+          "Observability เขียนว่ามี 3 สัญญาณหลัก: Metrics (ตัวเลข เช่น request, token, cost ต่อ key), Logs (เหตุการณ์แต่ละครั้ง) และ Traces (เส้นทางของ Request ข้าม Service) ตั้งค่าให้ครบสามอัน ตอนมีเหตุจะตามหาต้นเหตุได้เร็วกว่ามาก และไม่เก็บ key หรือข้อมูลลับลงสัญญาณไหนเลย",
         ],
         changes: ["+ Langfuse / Logs"],
         metrics: { holders: ["1", "ok"], blast: ["1 service", "ok"], logs: ["yes", "ok"] },
@@ -579,7 +603,7 @@
       },
       {
         short: "ยัด Router", chapter: "technique", title: "3 · นำ Provider Key เข้า Router",
-        body: ["จัดเก็บผ่าน Secret Management กำหนดให้ Router เข้าถึงได้ตามสิทธิ์ที่จำเป็น แล้วสร้าง Router BaseURL และ Router API Key สำหรับ Service นั้น"],
+        body: ["จัดเก็บผ่าน Secret Management กำหนดให้ Router เข้าถึงได้ตามสิทธิ์ที่จำเป็น แล้วสร้าง Router BaseURL และ Router API Key สำหรับ Service นั้น", "ข้อมูลที่ Router ถืออยู่ควรถูกเข้ารหัสทั้งตอนพัก (at rest ใน Secret Storage) และตอนวิ่ง (in transit ระหว่าง Router กับ Provider) ถือเป็นค่าพื้นฐาน ไม่ใช่ระดับ Pro"],
         changes: ["+ Secrets Manager", "+ AI Router"],
         metrics: { dev: ["no", "ok"], keys: "0", ready: "no" },
         scene: {
@@ -640,7 +664,7 @@
     steps: [
       {
         short: "เตรียมก่อน", chapter: "setup", title: "ทั้งหมดนี้ต้องเตรียมไว้ก่อนเกิดเหตุ",
-        body: ["Incident Response ต้องมีไว้ล่วงหน้า ไม่ใช่รอให้เกิดเหตุแล้วค่อยคิดว่าจะจัดการยังไง", "จำไว้ง่าย ๆ ว่าอะไรหลุดแล้วต้อง Revoke / Rotate อะไร ใครเป็นคนทำ"],
+        body: ["Incident Response ต้องมีไว้ล่วงหน้า ไม่ใช่รอให้เกิดเหตุแล้วค่อยคิดว่าจะจัดการยังไง", "จำไว้ง่าย ๆ ว่าอะไรหลุดแล้วต้อง Revoke / Rotate อะไร ใครเป็นคนทำ", "และมีอีกชั้นที่หลายทีมมองข้าม: Control ที่ลดความเสียหายตอนเกิดเหตุ อย่าง Rate Limit ที่จำกัด Request ต่อ Key, Budget ที่ตัดการใช้จ่ายเมื่อเกินเพดาน และ Circuit Breaker / Timeout ที่หยุดยิงซ้ำเมื่อปลายทางผิดปกติ ของพวกนี้ทำงานอัตโนมัติ ซื้อเวลาให้ Revoke ทันก่อนค่าใช้จ่ายพุ่ง"],
         metrics: { leaked: "-", impact: "-", fix: "plan ready" },
         scene: {
           zones,
@@ -823,7 +847,7 @@
           ["Shared Credentials", "Shared Account ควรลดการใช้ และควบคุมการเข้าถึงถ้าเลี่ยงไม่ได้"],
         ],
         callout: { kind: "tip", text: "Password Manager เหมาะกับ Credential ของบุคลากร แต่ไม่ได้แปลว่าเหมาะกับ Database Password ที่ Application เรียกใช้อัตโนมัติ หรือ Cryptographic Keys ที่ต้องควบคุมวงจรชีวิตเฉพาะทาง" },
-        metrics: { types: ["6", "ok"], owner: "—", policy: "—" },
+        metrics: { types: ["6", "ok"], owner: "-", policy: "-" },
         scene: {
           entities: {
             c1: credBox(0, 0, "Human", "1", "sky"),
@@ -864,10 +888,31 @@
         },
       },
       {
+        short: "Access Control", chapter: "insight", title: "Authorization: สิทธิ์หลังยืนยันตัว",
+        body: [
+          "ยืนยันตัว (Authentication) ตอบว่าเป็นใคร ส่วน Authorization ตอบว่าทำอะไรได้ ในโลก Credentials คือ Scope ของ Key แต่ละตัว และสิทธิ์ของแต่ละคนในระบบจัดการ Secrets",
+          "หลักที่ใช้: Ownership (ทุก Credential มีเจ้าของ), Role-based Access (กำหนดเป็นกลุ่ม ไม่ไล่ให้ทีละคน), และตรวจทุกครั้งว่าการกระทำนั้นอยู่ใน Scope ของ Credential ที่ใช้ ไม่ใช่ยืนยันตัวแล้วเปิดทุกอย่าง",
+        ],
+        callout: { kind: "tip", text: "ยืนยันตัวได้แต่ขอเกิน Scope = โดนปฏิเสธ ถือว่าระบบทำงานถูกต้อง ไม่ใช่ระบบพัง" },
+        changes: ["+ Authorization view"],
+        metrics: { types: ["6", "ok"], owner: ["yes", "ok"], policy: ["draft", "ok"] },
+        scene: {
+          entities: {
+            who: E("person", 0, 2, "User / Service", { icon: "user", color: "teal" }),
+            scope: E("vault", 3.6, 2, "Scope ของ Key", { icon: "lock" }),
+            deny: E("monitor", 7.2, 2, "ตรวจทุกครั้ง", { icon: "chart" }),
+          },
+          links: [link("who", "scope"), link("scope", "deny", { dash: true })],
+          flows: [flow(["who", "scope", "deny"], "key", { rate: 0.45 })],
+        },
+      },
+      {
         short: "มาตรฐาน", chapter: "summary", title: "มาตรฐานอ้างอิงของบทนี้",
         refs: [
           ["NIST SP 800-53 Rev. 5", "AC-2 Account Management, AC-6 Least Privilege, IA-5 Authenticator Management"],
           ["ISO/IEC 27001:2022", "A.5.16 Identity Management, A.5.17 Authentication Information, A.5.18 Access Rights"],
+          ["NIST SP 800-53 Rev. 5 AC-5 / AC-6", "Separation of Duties และ Least Privilege (Authorization)"],
+          ["NIST SP 800-207", "Zero Trust Architecture: ตรวจสอบสิทธิ์ทุกครั้ง ไม่เชื่อตามตำแหน่ง Network"],
         ],
         metrics: { types: ["6", "ok"], owner: ["yes", "ok"], policy: ["written", "ok"] },
         scene: {
@@ -935,7 +980,7 @@
         ],
         callout: { kind: "warn", text: "ห้ามนำค่า Password หรือ Secret จริงมาใส่ใน Inventory เด็ดขาด Inventory มีหน้าที่บอกว่า Credential อยู่ที่ไหน ใครดูแล และมีขอบเขตยังไง ไม่ใช่ที่เก็บ Secret" },
         changes: ["+ Inventory 10 fields"],
-        metrics: { found: ["7", "ok"], inv: ["started", "ok"], owner: "—" },
+        metrics: { found: ["7", "ok"], inv: ["started", "ok"], owner: "-" },
         scene: {
           entities: {
             inv: E("monitor", 3.6, 2, "Inventory", { icon: "chart" }),
@@ -988,7 +1033,7 @@
           ["6. Revocation", "ยกเลิกเมื่อหมดความจำเป็น ผิดปกติ หรือเสี่ยงรั่ว"],
           ["7. Retirement", "ตรวจ Dependency และนำออกจากระบบอย่างสมบูรณ์"],
         ],
-        metrics: { stage: "7", playbook: "—", deps: "—" },
+        metrics: { stage: "7", playbook: "-", deps: "-" },
         scene: {
           entities: {
             s1: credBox(0, 0, "Create", "1", "sky"),
@@ -1012,7 +1057,7 @@
           ["Workload Identity", "พิจารณา Short-lived Credentials และ Automated Renewal"],
           ["Cryptographic Keys", "ต้องมี Key Lifecycle Policy ตามประเภทและวัตถุประสงค์"],
         ],
-        metrics: { stage: "7", playbook: "—", deps: "—" },
+        metrics: { stage: "7", playbook: "-", deps: "-" },
         scene: {
           entities: {
             a: E("doc", 0, 0, "Human PW", { icon: "file" }),
@@ -1034,7 +1079,7 @@
           ["Cloud Access Key Leak", "Disable Key, ตรวจ Cloud Audit Logs และ Resource Changes"],
           ["Encryption Key Compromise", "ประเมินขอบเขตผลกระทบ ดำเนินการตาม Key Compromise Procedure"],
         ],
-        metrics: { stage: "7", playbook: ["6", "ok"], deps: "—" },
+        metrics: { stage: "7", playbook: ["6", "ok"], deps: "-" },
         scene: {
           entities: {
             pb: E("doc", 3.6, 2, "Playbook", { icon: "file", pal: "gold" }),
@@ -1052,6 +1097,10 @@
         ],
         callout: { kind: "warn", text: "หากไม่มีการวางแผน Dependency ไว้ การ Revoke Credential เพื่อแก้เหตุอาจกลายเป็นการทำ Production ล่มด้วยมือตัวเอง" },
         changes: ["+ Dependency Map"],
+        refs: [
+          ["NIST SP 800-61 Rev. 3", "Computer Security Incident Handling Guide: โครง IR จาก Prepare ถึง Lessons Learned"],
+          ["NIST SP 800-57 Part 1 Rev. 5", "Key Compromise Procedure สำหรับ Encryption Keys"],
+        ],
         metrics: { stage: "7", playbook: ["6", "ok"], deps: ["mapped", "ok"] },
         scene: {
           entities: {
@@ -1086,7 +1135,7 @@
           ["Phase 2: Implement Security Controls", "ควบคุมการเข้าถึง: Enterprise Password Manager, Secrets Manager, MFA/SSO, แยก Prod/Dev, จำกัด Scope, Rotation/Revocation Procedure, Audit Logs"],
           ["Phase 3: Automation & Maturity", "ลดงานมือ: PAM + JIT, Workload Identity, Dynamic Credentials, Automated Rotation, Centralized Monitoring/SIEM, Leak Detection, ทดสอบ IR"],
         ],
-        metrics: { phase: "3", q10: "—", order: "—" },
+        metrics: { phase: "3", q10: "-", order: "-" },
         scene: {
           entities: {
             p1: credBox(0, 0, "Governance", "1", "sky"),
@@ -1113,7 +1162,7 @@
           "ถ้าต้อง Rotate ตอนนี้ อะไรจะได้รับผลกระทบบ้าง?",
         ],
         callout: { kind: "tip", text: "ถ้าตอบคำถามเหล่านี้ไม่ได้ ควรเริ่มจาก Governance และ Inventory ก่อนการซื้อเครื่องมือ" },
-        metrics: { phase: "3", q10: ["10", "ok"], order: "—" },
+        metrics: { phase: "3", q10: ["10", "ok"], order: "-" },
         scene: {
           entities: {
             q: E("doc", 3.6, 2, "10 คำถาม", { icon: "file", pal: "gold" }),
@@ -1141,6 +1190,10 @@
           ["CIS Controls v8.1", "Account Management และ Access Control"],
           ["OWASP Secrets Management Cheat Sheet", "แนวทางจัดการ Secrets ในระบบ Application"],
           ["OWASP ASVS", "Security Requirements สำหรับการพัฒนา Application"],
+          ["NIST SP 800-53 Rev. 5 SC-5 / SC-7", "Rate Limiting (Denial-of-Service Protection) และ Boundary Protection"],
+          ["RFC 9110", "HTTP Semantics: Retry-After, 429 Too Many Requests ที่ Rate Limit ควรตอบ"],
+          ["OWASP Transport Layer Protection Cheat Sheet", "Encryption in Transit: TLS ระหว่าง Services, Router และ Provider"],
+          ["NIST SP 800-57 Part 1 Rev. 5", "Encryption at Rest: Key ของข้อมูลที่ Router / Secrets Manager เก็บ"],
         ],
         metrics: { phase: "3", q10: ["answered", "ok"], order: ["clear", "ok"] },
         scene: {
