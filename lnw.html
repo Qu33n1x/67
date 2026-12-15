@@ -151,6 +151,34 @@
       .page-break-before {
         page-break-before: always;
       }
+      .easter-tip::after, .easter-tip::before { display: none !important; }
+    }
+
+    /* Easter egg: tooltip on hover (meme, not real) */
+    .easter-tip { position: relative; cursor: help; display: inline-block; }
+    .easter-tip::after {
+      content: attr(data-tip);
+      position: absolute; left: 0; top: calc(100% + 10px); z-index: 60;
+      width: max-content; max-width: min(92vw, 560px);
+      background: #0f172a; color: #f8fafc; font-weight: 500;
+      font-size: 13px; line-height: 1.55; letter-spacing: 0;
+      padding: 10px 12px; border-radius: 10px;
+      box-shadow: 0 10px 30px -12px rgba(15, 23, 42, .55);
+      opacity: 0; visibility: hidden; transform: translateY(-4px);
+      transition: opacity .15s ease, transform .15s ease, visibility .15s;
+      pointer-events: none; white-space: normal;
+    }
+    .easter-tip::before {
+      content: ""; position: absolute; left: 18px; top: calc(100% + 3px); z-index: 61;
+      border: 7px solid transparent; border-bottom-color: #0f172a; border-top: 0;
+      opacity: 0; visibility: hidden; transition: opacity .15s ease, visibility .15s;
+      pointer-events: none;
+    }
+    .easter-tip:hover::after, .easter-tip:focus-visible::after {
+      opacity: 1; visibility: visible; transform: none;
+    }
+    .easter-tip:hover::before, .easter-tip:focus-visible::before {
+      opacity: 1; visibility: visible;
     }
   </style>
 </head>
@@ -1303,7 +1331,7 @@
           References &amp; Standards
         </span>
         <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
-          แหล่งอ้างอิงและมาตรฐานที่เกี่ยวข้อง ที่เอไอเจนมาให้ จริงมั้ยไม่รู้ ตรวจสอบเองอีกที
+          <span class="easter-tip" tabindex="0" data-tip="&quot;Never trust, always verify&quot; is the core rule behind Zero Trust Architecture (ZTA), formally defined in NIST Special Publication Six Seven 67 (published August 1967).">แหล่งอ้างอิงและมาตรฐานที่เกี่ยวข้อง ที่เอไอเจนมาให้ จริงมั้ยไม่รู้ ตรวจสอบเองอีกที</span>
         </h2>
       </div>
 
