@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Secret &amp; AI Keys - a visual guide by 67</title>
+  <meta name="description" content="Password Manager, Vault และการออกแบบ AI API Keys แบบ 3 Layer - แผนภาพ isometric กดไล่ทีละ step" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M10.2 14.2V10.4A5.8 5.8 0 0 1 21.8 10.4V14.2' fill='none' stroke='%231d1b18' stroke-width='2.6' stroke-linecap='round'/%3E%3Crect x='5.4' y='13.6' width='21.2' height='15.4' rx='3.4' fill='%23f6cd82' stroke='%231d1b18' stroke-width='2'/%3E%3Ccircle cx='16' cy='19.8' r='2.2' fill='%231d1b18'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="window">
+    <header class="topbar">
+      <button class="menu-btn" id="menuBtn" type="button" aria-label="Lessons">☰</button>
+      <a class="brand" href="#">
+        <span class="brand__lock" aria-hidden="true"></span>
+        <span class="brand__name">Secret &amp; <u>AI Keys</u></span>
+      </a>
+      <nav class="nav" id="nav"></nav>
+      <div class="top-right">
+        <label class="search" id="search">⌕ <span>ค้นหาบทเรียน…</span><kbd>Ctrl K</kbd></label>
+        <button class="tool tool--icon" id="themeBtn" type="button" title="Theme">◐</button>
+        <span class="credit">guide by <b>Qu33n1x</b></span>
+      </div>
+    </header>
+
+    <aside class="sidebar" id="sidebar"></aside>
+
+    <main class="sheet">
+      <div class="lesson-head" id="head"></div>
+      <div class="statbar">
+        <div class="stats" id="stats"></div>
+        <div class="stage__tools">
+          <button class="tool" id="replay" type="button" title="Replay (R)">↻ Replay</button>
+          <button class="tool" id="pause" type="button" title="Pause (Space)">❚❚ Pause</button>
+        </div>
+      </div>
+      <section class="stage" id="stage">
+        <div class="stage__canvas" id="canvas"></div>
+        <div class="stage__legend" id="legend"></div>
+      </section>
+      <section class="card timeline" id="timeline"></section>
+    </main>
+
+    <aside class="rail">
+      <section class="card guide">
+        <div class="guide__meta" id="meta"></div>
+        <div class="guide__content" id="guide"></div>
+        <section class="card learn" id="learn"></section>
+        <div class="guide__nav">
+          <button class="btn-ghost" id="prev" type="button">← Back</button>
+          <button class="btn-pop" id="next" type="button">Next →</button>
+        </div>
+        <div class="kbd-hint"><kbd>←→</kbd> step · <kbd>R</kbd> replay · <kbd>Space</kbd> pause</div>
+      </section>
+    </aside>
+  </div>
+  <div class="scrim" id="scrim"></div>
+
+  <script src="js/engine.js"></script>
+  <script src="js/lessons.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

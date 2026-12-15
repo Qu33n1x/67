@@ -1,0 +1,2045 @@
+<!DOCTYPE html>
+<html lang="th" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Password Manager, Vault &amp; AI API Keys Guide by 67</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      color-scheme: light;
+      --bg-canvas: #f8fafc;
+      --dot-color: #cbd5e1;
+      --ink-main: #0f172a;
+      --ink-muted: #475569;
+    }
+
+    body {
+      font-family: 'Noto Sans Thai', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(#cbd5e1 1.15px, transparent 1.15px);
+      background-size: 22px 22px;
+      color: var(--ink-main);
+      line-height: 1.7;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    .dot-grid {
+      background-color: #f8fafc;
+      background-image: radial-gradient(#cbd5e1 1.15px, transparent 1.15px);
+      background-size: 22px 22px;
+    }
+
+    /* Subtle hover lift for architecture cards */
+    .arch-card {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .arch-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 22px -8px rgba(15, 23, 42, 0.1);
+    }
+
+    /* Speech bubble tail */
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      left: 22px;
+      border-width: 8px 8px 0 0;
+      border-style: solid;
+      border-color: #ffffff transparent transparent transparent;
+      filter: drop-shadow(0 1px 0 #cbd5e1);
+    }
+
+    /* Interactive SVG Node Transitions */
+    .arch-node {
+      cursor: pointer;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease, opacity 0.25s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    .arch-node:hover {
+      filter: drop-shadow(0 6px 12px rgba(15, 23, 42, 0.08));
+    }
+    .arch-node.dimmed {
+      opacity: 0.32;
+    }
+
+    /* Animated dashed flow lines */
+    @keyframes dashFlow {
+      to {
+        stroke-dashoffset: -28;
+      }
+    }
+    .flow-active {
+      stroke-dasharray: 8 6;
+      animation: dashFlow 0.85s linear infinite;
+    }
+    .flow-danger {
+      stroke-dasharray: 7 5;
+      animation: dashFlow 0.55s linear infinite;
+    }
+
+    /* Pulse ring for compromised / active nodes */
+    @keyframes pulseRing {
+      0% {
+        stroke-opacity: 0.85;
+        stroke-width: 2;
+      }
+      100% {
+        stroke-opacity: 0;
+        stroke-width: 10;
+      }
+    }
+    .pulse-ring-red {
+      animation: pulseRing 1.4s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+    .pulse-ring-blue {
+      animation: pulseRing 1.6s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+
+
+    .article-body p {
+      margin-bottom: 1.05rem;
+      line-height: 1.85;
+      color: #1e293b;
+    }
+    .article-body h3 {
+      margin-top: 2rem;
+      margin-bottom: 0.75rem;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+    .article-body h4 {
+      margin-top: 1.5rem;
+      margin-bottom: 0.5rem;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #0f172a;
+    }
+
+    /* Print / PDF optimization */
+    @media print {
+      body {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        background-color: #f8fafc !important;
+      }
+      .avoid-break {
+        break-inside: avoid;
+      }
+      .page-break-before {
+        page-break-before: always;
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- ===================================================================== -->
+  <!-- TOP STICKY NAVIGATION BAR                                             -->
+  <!-- ===================================================================== -->
+  <header class="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/90 print:hidden">
+    <div class="max-w-[1320px] mx-auto px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center shadow-sm shrink-0">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="text-sm sm:text-base font-bold text-slate-900 truncate">
+            แนวทางการจัดการ Password Manager, Vault &amp; AI API Keys
+          </span>
+
+        </div>
+      </div>
+
+      <!-- Jump Links & Print -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <nav class="flex items-center gap-1 text-xs sm:text-sm font-medium text-slate-600">
+          <a href="#blueprint" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition">Overview</a>
+          <a href="#visualizer" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition">Interactive Visualizer</a>
+          <a href="#article" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition">Full Article</a>
+          <a href="#references" class="px-2.5 py-1.5 rounded-lg hover:bg-slate-100 hover:text-slate-900 transition">References</a>
+        </nav>
+        <button
+          onclick="window.print()"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-medium hover:bg-slate-800 active:scale-[0.98] transition shadow-sm"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 6 2 18 2 18 9"></polyline>
+            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <rect x="6" y="14" width="12" height="8"></rect>
+          </svg>
+          Print / Save PDF
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 1: BLUEPRINT SUMMARY INFOGRAPHIC                              -->
+  <!-- ===================================================================== -->
+  <section id="blueprint" class="max-w-[1140px] mx-auto px-4 sm:px-6 pt-8 pb-10">
+
+    <!-- Poster Header -->
+    <div class="mb-7">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-900 text-white text-xs font-mono-code font-semibold tracking-wide mb-3 shadow-sm">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        Architecture &amp; Security Guide Powered by <a href="https://qu33n1x.github.io/67" class="text-blue-600 hover:text-blue-800 underline">https://qu33n1x.github.io/67</a>
+
+      </div>
+      <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 leading-tight">
+        แนวทางการจัดการ Password Manager, Vault<br class="hidden sm:inline" />
+        &amp; AI API Keys (AI Agents)
+      </h1>
+      <p class="mt-2 text-base sm:text-lg font-medium text-slate-600">
+        ปลอดภัยมั้ย? ไม่รู้  ขอ gg ez ไว้ก่อน<br>เพราะระบบที่ปลอดภัย คือระบบที่ยังไม่สร้าง
+      </p>
+    </div>
+
+    <!-- 1. Password Manager & Secret Sharing -->
+    <div class="mb-8 avoid-break">
+      <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-3.5">
+        1. Password Manager &amp; Secret Sharing
+      </h2>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Left Card: Password Manager -->
+        <div class="arch-card bg-white rounded-2xl border border-slate-300/90 shadow-sm p-5 flex items-center justify-between gap-4">
+          <div class="flex-1 min-w-0">
+            <h3 class="text-base sm:text-[17px] font-bold text-slate-900 mb-3">
+              Password Manager (User-Friendly)
+            </h3>
+            <ul class="space-y-2 text-sm text-slate-700">
+              <li class="flex items-start gap-2">
+                <span class="mt-0.5 shrink-0 w-4 h-4 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[10px]">✓</span>
+                <span>เลือกตัวที่ผ่าน Audit (SOC 2, ISO 27001 อย่างน้อยก็ตรวจแล้ว)</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="mt-0.5 shrink-0 w-4 h-4 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[10px]">✓</span>
+                <span>ทีมงานใช้แล้วรู้สึก gg ez ไม่ใช่ปลอดภัย geek จัดจนทีมใช้ไม่เป็น</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="mt-0.5 shrink-0 w-4 h-4 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[10px]">✓</span>
+                <span>App ต้องไม่รู้รหัสเราเด็ดขาด มีเข้ารหัสก่อนขึ้น Cloud + ราคาเหมาะกับทีม</span>
+              </li>
+            </ul>
+          </div>
+          <!-- Safe / Vault Inline SVG -->
+          <div class="shrink-0 w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
+            <svg viewBox="0 0 96 96" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <rect x="10" y="16" width="64" height="60" rx="10" fill="#dbeafe" stroke="#334155" stroke-width="2.5"/>
+              <rect x="17" y="23" width="50" height="46" rx="6" fill="#eff6ff" stroke="#64748b" stroke-width="2"/>
+              <circle cx="42" cy="46" r="14" fill="#bfdbfe" stroke="#334155" stroke-width="2.5"/>
+              <circle cx="42" cy="46" r="5" fill="#1e293b"/>
+              <line x1="42" y1="32" x2="42" y2="37" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+              <line x1="42" y1="55" x2="42" y2="60" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+              <line x1="28" y1="46" x2="33" y2="46" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+              <line x1="51" y1="46" x2="56" y2="46" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+              <rect x="18" y="76" width="10" height="6" rx="2" fill="#475569"/>
+              <rect x="56" y="76" width="10" height="6" rx="2" fill="#475569"/>
+              <g transform="translate(52, 46) rotate(-35)">
+                <circle cx="14" cy="14" r="9" fill="#fbbf24" stroke="#334155" stroke-width="2.3"/>
+                <circle cx="14" cy="14" r="3" fill="#ffffff" stroke="#334155" stroke-width="1.8"/>
+                <path d="M14 23 L14 42 L21 42 M14 35 L19 35" stroke="#334155" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M14 23 L14 42 L21 42 M14 35 L19 35" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Right Card: Secret Sharing -->
+        <div class="arch-card bg-white rounded-2xl border border-slate-300/90 shadow-sm p-5 flex items-center justify-between gap-4">
+          <div class="flex-1 min-w-0">
+            <h3 class="text-base sm:text-[17px] font-bold text-slate-900 mb-3">
+              การแชร์ Secret (Vault / One-Time / Local)
+            </h3>
+            <ul class="space-y-2 text-sm text-slate-700">
+              <li class="flex items-start gap-2">
+                <span class="mt-0.5 shrink-0 w-4 h-4 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[10px]">✓</span>
+                <span>One-Time Share เปิดดูรอบเดียว อย่างน้อยมี Logs ว่าใครเอาไป</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="mt-0.5 shrink-0 w-4 h-4 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[10px]">✓</span>
+                <span>ความลับสูงใช้ Vault (Dynamic Secret / ขอ Approve ก่อนเปิด)</span>
+              </li>
+              <li class="flex items-start gap-2">
+                <span class="mt-0.5 shrink-0 w-4 h-4 rounded-full bg-indigo-600 text-white flex items-center justify-center text-[10px]">✓</span>
+                <span>ทีมหน้างานใช้ KeePass Local แทน Notepad เปิดด้วยรหัส One-Time</span>
+              </li>
+            </ul>
+          </div>
+          <!-- Share Nodes + Key & Lock Inline SVG -->
+          <div class="shrink-0 w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
+            <svg viewBox="0 0 96 96" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <line x1="24" y1="48" x2="56" y2="28" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+              <line x1="24" y1="48" x2="56" y2="68" stroke="#334155" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="22" cy="48" r="10" fill="#93c5fd" stroke="#334155" stroke-width="2.5"/>
+              <g transform="translate(50, 14) rotate(35)">
+                <circle cx="14" cy="10" r="8" fill="#fbbf24" stroke="#334155" stroke-width="2.2"/>
+                <circle cx="14" cy="10" r="2.5" fill="#ffffff"/>
+                <path d="M14 18 L14 34 L20 34 M14 28 L19 28" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/>
+              </g>
+              <g transform="translate(54, 52)">
+                <path d="M8 14 V9 a6 6 0 0 1 12 0 v5" stroke="#334155" stroke-width="2.5" fill="none"/>
+                <rect x="3" y="14" width="22" height="18" rx="4" fill="#fde68a" stroke="#334155" stroke-width="2.3"/>
+                <circle cx="14" cy="22" r="2.2" fill="#334155"/>
+                <line x1="14" y1="24" x2="14" y2="27" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. 3-Layer Architecture & คนคุม Key -->
+    <div class="mb-8 avoid-break">
+      <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-3.5">
+        2. 3-Layer Architecture (แยกชั้นให้ขาด หลุดจะได้ไม่ลาม)
+      </h2>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+
+        <!-- Left (~58%): Static 3-Layer Diagram -->
+        <div class="lg:col-span-7 flex flex-col justify-between gap-3">
+
+          <!-- Layer 3: Services Layer -->
+          <div class="bg-slate-100/90 rounded-2xl border border-slate-300 p-4 shadow-xs">
+            <div class="text-xs sm:text-sm font-bold text-slate-800 mb-3">
+              Layer 3: Services Layer
+            </div>
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-3">
+              <div class="arch-card bg-white rounded-xl border border-slate-300 px-2.5 py-2.5 flex items-center justify-center gap-2 shadow-xs">
+                <svg class="w-5 h-5 text-slate-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <rect x="3" y="4" width="18" height="16" rx="2.5"></rect>
+                  <line x1="3" y1="9" x2="21" y2="9"></line>
+                  <circle cx="6.5" cy="6.5" r="0.8" fill="currentColor"></circle>
+                  <circle cx="9.5" cy="6.5" r="0.8" fill="currentColor"></circle>
+                </svg>
+                <span class="text-xs sm:text-sm font-semibold text-slate-800 truncate">Web App</span>
+              </div>
+              <div class="arch-card bg-white rounded-xl border border-slate-300 px-2.5 py-2.5 flex items-center justify-center gap-2 shadow-xs">
+                <svg class="w-5 h-5 text-slate-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <rect x="3" y="4" width="18" height="7" rx="1.8"></rect>
+                  <rect x="3" y="13" width="18" height="7" rx="1.8"></rect>
+                  <circle cx="7" cy="7.5" r="0.9" fill="currentColor"></circle>
+                  <circle cx="7" cy="16.5" r="0.9" fill="currentColor"></circle>
+                </svg>
+                <span class="text-xs sm:text-sm font-semibold text-slate-800 truncate">Backend</span>
+              </div>
+              <div class="arch-card bg-white rounded-xl border border-slate-300 px-2.5 py-2.5 flex items-center justify-center gap-2 shadow-xs">
+                <svg class="w-5 h-5 text-slate-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                  <rect x="4" y="7" width="16" height="12" rx="3"></rect>
+                  <line x1="12" y1="3" x2="12" y2="7"></line>
+                  <circle cx="12" cy="2.5" r="1" fill="currentColor"></circle>
+                  <circle cx="9" cy="13" r="1.2" fill="currentColor"></circle>
+                  <circle cx="15" cy="13" r="1.2" fill="currentColor"></circle>
+                </svg>
+                <span class="text-xs sm:text-sm font-semibold text-slate-800 truncate">AI Agents</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Connector: Layer 3 -> Layer 2 -->
+          <div class="flex items-center justify-center gap-2.5 -my-1">
+            <svg class="w-5 h-7 text-slate-600 shrink-0" viewBox="0 0 24 28" fill="none">
+              <line x1="12" y1="0" x2="12" y2="23" stroke="currentColor" stroke-width="2.2"/>
+              <path d="M6 17 L12 24 L18 17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-300 text-xs font-semibold text-slate-800 shadow-xs">
+              <span class="w-5 h-5 rounded-full bg-amber-400/90 text-slate-900 flex items-center justify-center text-[11px]">🔑</span>
+              <span>Router Keys <span class="font-normal text-slate-600">(ไม่รู้ Provider Key จริง!)</span></span>
+            </div>
+          </div>
+
+          <!-- Layer 2: AI Router / Gateway -->
+          <div class="bg-slate-100/90 rounded-2xl border border-slate-300 p-4 shadow-xs">
+            <div class="flex flex-wrap items-baseline justify-between gap-1 mb-3">
+              <div class="text-xs sm:text-sm font-bold text-slate-800">
+                Layer 2: AI Router / Gateway
+              </div>
+              <div class="text-xs text-slate-500 font-medium">
+                OrcaRouter-lite / OpenRouter
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+              <!-- Hub -->
+              <div class="sm:col-span-5 arch-card bg-white rounded-xl border-2 border-emerald-400/80 p-4 flex flex-col items-center justify-center text-center shadow-xs">
+                <div class="w-12 h-12 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center mb-2">
+                  <svg class="w-7 h-7 text-emerald-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M12 3v6M12 15v6M3 12h6M15 12h6"></path>
+                    <path d="M5.6 5.6l4.2 4.2M14.2 14.2l4.2 4.2M18.4 5.6l-4.2 4.2M9.8 14.2l-4.2 4.2"></path>
+                  </svg>
+                </div>
+                <div class="text-sm font-bold text-slate-900">AI Router Proxy</div>
+                <div class="text-[11px] text-slate-500 mt-0.5">ออก BaseURL &amp; Key แยก</div>
+              </div>
+
+              <!-- Middle Arrow -->
+              <div class="hidden sm:flex sm:col-span-1 justify-center text-slate-500">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="4" y1="12" x2="20" y2="12"></line>
+                  <polyline points="14 6 20 12 14 18"></polyline>
+                </svg>
+              </div>
+
+              <!-- Right Stack -->
+              <div class="sm:col-span-6 space-y-2">
+                <div class="arch-card bg-white rounded-xl border border-slate-300 px-3 py-2 flex items-center gap-2.5 shadow-xs">
+                  <div class="w-8 h-8 rounded-lg bg-sky-50 border border-sky-200 flex items-center justify-center shrink-0 text-sky-700">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                      <polyline points="14 2 14 8 20 8"></polyline>
+                      <line x1="8" y1="13" x2="16" y2="13"></line>
+                      <line x1="8" y1="17" x2="13" y2="17"></line>
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-slate-800">Logs / Langfuse</div>
+                    <div class="text-[11px] text-slate-500">ส่อง Sessions + Rate Limit</div>
+                  </div>
+                </div>
+
+                <div class="arch-card bg-white rounded-xl border border-slate-300 px-3 py-2 flex items-center gap-2.5 shadow-xs">
+                  <div class="w-8 h-8 rounded-lg bg-amber-50 border border-amber-200 flex items-center justify-center shrink-0 text-amber-700">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+                      <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-slate-800">Secrets Manager</div>
+                    <div class="text-[11px] text-slate-500">ซ่อน Provider Keys จริง</div>
+                  </div>
+                </div>
+
+                <div class="arch-card bg-white rounded-xl border border-slate-300 px-3 py-2 flex items-center gap-2.5 shadow-xs">
+                  <div class="w-8 h-8 rounded-lg bg-emerald-50 border border-emerald-200 flex items-center justify-center shrink-0 text-emerald-700">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 20a8 8 0 1 0-8-8"></path>
+                      <polyline points="12 12 16 8"></polyline>
+                      <circle cx="12" cy="12" r="1.5" fill="currentColor"></circle>
+                    </svg>
+                  </div>
+                  <div class="min-w-0">
+                    <div class="text-xs font-bold text-slate-800">Rate Limit &amp; Budget Control</div>
+                    <div class="text-[11px] text-slate-500">คุมโควต้าแยกตาม Service</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Connector: Layer 2 -> Layer 1 -->
+          <div class="flex items-center justify-center gap-10 -my-1 text-slate-600">
+            <svg class="w-5 h-7" viewBox="0 0 24 28" fill="none">
+              <line x1="12" y1="0" x2="12" y2="23" stroke="currentColor" stroke-width="2.2"/>
+              <path d="M6 17 L12 24 L18 17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <svg class="w-5 h-7" viewBox="0 0 24 28" fill="none">
+              <line x1="12" y1="0" x2="12" y2="23" stroke="currentColor" stroke-width="2.2"/>
+              <path d="M6 17 L12 24 L18 17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <svg class="w-5 h-7" viewBox="0 0 24 28" fill="none">
+              <line x1="12" y1="0" x2="12" y2="23" stroke="currentColor" stroke-width="2.2"/>
+              <path d="M6 17 L12 24 L18 17" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+
+          <!-- Layer 1: Provider API Keys Layer -->
+          <div class="relative bg-slate-100/90 rounded-2xl border border-slate-300 p-4 shadow-xs">
+            <div class="absolute -top-3 -right-2.5 w-8 h-8 rounded-full bg-indigo-600 text-white flex items-center justify-center shadow-md border-2 border-white">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                <polyline points="9 12 11 14 15 10"></polyline>
+              </svg>
+            </div>
+
+            <div class="text-xs sm:text-sm font-bold text-slate-800 mb-3">
+              Layer 1: Provider API Keys Layer
+            </div>
+
+            <div class="grid grid-cols-3 gap-2.5 sm:gap-3 p-2.5 rounded-xl border border-dashed border-slate-300 bg-white/60">
+              <div class="arch-card bg-white rounded-xl border-2 border-emerald-200 px-2 py-3 flex flex-col items-center justify-center text-center shadow-xs">
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center mb-1.5 text-slate-900">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M12 2a4 4 0 0 1 3.5 2 4 4 0 0 1 4.5 4 4 4 0 0 1-1.5 6.5 4 4 0 0 1-3 5.5 4 4 0 0 1-6.5-1.5 4 4 0 0 1-5.5-3 4 4 0 0 1 1.5-6.5A4 4 0 0 1 12 2z"></path>
+                  </svg>
+                </div>
+                <span class="text-xs sm:text-sm font-bold text-slate-900">OpenAI</span>
+              </div>
+
+              <div class="arch-card bg-white rounded-xl border-2 border-blue-200 px-2 py-3 flex flex-col items-center justify-center text-center shadow-xs">
+                <div class="w-8 h-8 rounded-lg bg-blue-50 flex items-center justify-center mb-1.5 text-blue-600">
+                  <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2L14.8 9.2L22 12L14.8 14.8L12 22L9.2 14.8L2 12L9.2 9.2L12 2Z"></path>
+                  </svg>
+                </div>
+                <span class="text-xs sm:text-sm font-bold text-slate-900">Google Gemini</span>
+              </div>
+
+              <div class="arch-card bg-white rounded-xl border-2 border-amber-200 px-2 py-3 flex flex-col items-center justify-center text-center shadow-xs">
+                <div class="w-8 h-8 rounded-lg bg-amber-50 flex items-center justify-center mb-1.5 text-slate-900 font-extrabold text-sm">
+                  A\
+                </div>
+                <span class="text-xs sm:text-sm font-bold text-slate-900">Anthropic</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right (~42%): Admin / Key Holder Card (Pure Inline SVG Illustration) -->
+        <div class="lg:col-span-5 flex flex-col">
+          <div class="relative flex-1 bg-white rounded-2xl border-2 border-[#1e293b] shadow-md p-4 flex flex-col justify-between">
+            <div class="hidden lg:flex items-center absolute -left-5 top-1/2 -translate-y-1/2 text-[#1e293b]">
+              <svg class="w-5 h-5" viewBox="0 0 20 20" fill="currentColor">
+                <path d="M12 4L4 10L12 16V4Z"></path>
+              </svg>
+            </div>
+
+            <div>
+              <!-- Dark Navy Header Pill -->
+              <div class="bg-[#1e293b] text-white rounded-xl px-4 py-2.5 text-center shadow-sm mb-3.5">
+                <div class="text-sm sm:text-base font-bold flex items-center justify-center gap-1.5">
+                  <span>👑</span>
+                  <span>คนคุม Provider Key เทพๆ</span>
+                </div>
+                <div class="text-xs text-slate-300 font-medium">( จะ TechLead เชียร์Lead หรือช่างทำกุญแจ ได้หมดอ่ะตอนนี้)</div>
+              </div>
+
+              <!-- Cool/Funny Inline SVG Illustration + Speech Bubble -->
+              <div class="relative rounded-xl overflow-hidden border border-slate-200 bg-gradient-to-br from-slate-900 via-slate-800 to-indigo-950 aspect-[4/3] mb-4 flex items-end justify-center">
+                <img src="https://qu33n1x.github.io/67/67.avi.gif" alt="" class="absolute inset-0 w-full h-full object-cover">
+                <svg viewBox="0 0 360 260" class="w-full h-full relative" xmlns="http://www.w3.org/2000/svg">
+                  <!-- Subtle background grid -->
+                  <defs>
+                    <pattern id="mini-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+                      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(148,163,184,0.12)" stroke-width="1"/>
+                    </pattern>
+                  </defs>
+                  <rect width="360" height="260" fill="url(#mini-grid)" />
+
+                  <!-- Center Throne Base -->
+                  <rect x="118" y="160" width="124" height="86" rx="8" fill="#0f172a" stroke="#475569" stroke-width="2"/>
+
+                  <!-- DevOps Character Body -->
+                  <path d="M 134 222 C 134 178, 152 162, 180 162 C 208 162, 226 178, 226 222 Z" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+                  <!-- Hoodie Strings -->
+                  <line x1="170" y1="168" x2="170" y2="195" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
+                  <line x1="190" y1="168" x2="190" y2="195" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round"/>
+
+                  <!-- Head -->
+                  <circle cx="180" cy="128" r="30" fill="#fde68a" stroke="#1e293b" stroke-width="2.5"/>
+
+                  <!-- Headphones -->
+                  <path d="M 148 128 A 32 32 0 0 1 212 128" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+                  <rect x="142" y="118" width="10" height="22" rx="4" fill="#0284c7" stroke="#0f172a" stroke-width="1.5"/>
+                  <rect x="208" y="118" width="10" height="22" rx="4" fill="#0284c7" stroke="#0f172a" stroke-width="1.5"/>
+
+                  <!-- Golden Crown -->
+                  <path d="M 158 102 L 164 82 L 174 94 L 180 78 L 186 94 L 196 82 L 202 102 Z" fill="#fbbf24" stroke="#92400e" stroke-width="2" stroke-linejoin="round"/>
+
+                  <!-- Cool Pixel Sunglasses -->
+                  <rect x="157" y="121" width="20" height="11" rx="2" fill="#0f172a"/>
+                  <rect x="183" y="121" width="20" height="11" rx="2" fill="#0f172a"/>
+                  <line x1="177" y1="125" x2="183" y2="125" stroke="#0f172a" stroke-width="2.5"/>
+                  <line x1="161" y1="124" x2="167" y2="124" stroke="#ffffff" stroke-width="1.5" opacity="0.7"/>
+                  <line x1="187" y1="124" x2="193" y2="124" stroke="#ffffff" stroke-width="1.5" opacity="0.7"/>
+
+                  <!-- Confident Smirk -->
+                  <path d="M 173 142 Q 180 147 188 141" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-linecap="round"/>
+
+                  <!-- Giant Golden Master Key in Hand -->
+                  <g transform="translate(194, 174) rotate(-22)">
+                    <circle cx="14" cy="14" r="11" fill="#fbbf24" stroke="#78350f" stroke-width="2.2"/>
+                    <circle cx="14" cy="14" r="3.5" fill="#1e293b"/>
+                    <path d="M 25 14 L 54 14 M 44 14 L 44 22 M 52 14 L 52 24" stroke="#fbbf24" stroke-width="4.5" stroke-linecap="round"/>
+                  </g>
+
+                  <!-- Laptop / Console badge -->
+                  <rect x="122" y="216" width="116" height="24" rx="6" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5"/>
+                  <text x="180" y="232" text-anchor="middle" font-size="10.5" font-weight="700" fill="#38bdf8" class="font-mono-code">ROOT · KEY MASTER</text>
+                </svg>
+
+                <!-- Speech Bubble Overlay -->
+                <div class="speech-bubble absolute top-2.5 right-2.5 max-w-[185px] bg-white text-slate-900 text-[11px] sm:text-xs font-bold leading-snug px-3 py-2 rounded-xl border border-slate-300 shadow-md">
+                  คุมงบ คุมสิทธิ์ หลุดปุ๊บ ลาออกปั๊บ!
+                </div>
+              </div>
+
+              <!-- Admin Responsibilities List -->
+              <ul class="space-y-2 text-xs sm:text-sm text-slate-800 pl-1">
+                <li class="flex items-start gap-2">
+                  <span class="text-indigo-600 font-bold">•</span>
+                  <span>ถือกุญแจคุม Provider Keys จริง (คนถือต้องมีไม่กี่ roles)</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-indigo-600 font-bold">•</span>
+                  <span>ตั้ง Restriction เท่าที่ Provider เจ้านั้นรองรับ (เช็ก Docs ก่อน)</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-indigo-600 font-bold">•</span>
+                  <span>ตั้ง Billing Alert + Budget Cap กันงบไหล</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-indigo-600 font-bold">•</span>
+                  <span>ดู Logs เป็น หลุดปุ๊บ Revoke / Rotate ทันที gg ez</span>
+                </li>
+                <li class="flex items-start gap-2 font-semibold text-rose-700">
+                  <span>•</span>
+                  <span>(ถ้าคนคุมเองก็ยังหลุดจัดการไม่ถูก ก็ล้องห้ายอ่ะ 😭)</span>
+                </li>
+              </ul>
+            </div>
+
+            <div class="mt-4 pt-3 border-t border-slate-100 text-[11px] text-slate-500 flex items-center justify-between">
+              <span>ควบคุมโดยตรง: Layer 1 &amp; Layer 2</span>
+              <span class="font-mono-code text-slate-400">LEAST PRIVILEGE</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 3. Flow & Blast Radius -->
+    <div class="mb-6 avoid-break">
+      <h2 class="text-lg sm:text-xl font-bold text-slate-900 mb-3.5">
+        3. Flow &amp; Blast Radius (ถ้าหลุดแล้วไง?)
+      </h2>
+
+      <div class="bg-white rounded-2xl border border-slate-300/90 shadow-sm p-4 sm:p-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+        <!-- Left: 4-Step Horizontal Flow -->
+        <div class="lg:col-span-7">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="arch-card bg-slate-50 rounded-xl border border-slate-200 p-3 flex flex-col items-center text-center">
+              <div class="w-9 h-9 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center mb-2">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="9" y="3" width="6" height="5" rx="1"></rect>
+                  <rect x="3" y="16" width="5" height="5" rx="1"></rect>
+                  <rect x="10" y="16" width="5" height="5" rx="1"></rect>
+                  <rect x="17" y="16" width="4" height="5" rx="1"></rect>
+                  <path d="M12 8v4M5.5 16v-4h13v4M12.5 12v4"></path>
+                </svg>
+              </div>
+              <div class="text-xs font-bold text-slate-800 leading-snug">STEP 1: Dev งอก Services<div class='text-[11px] font-normal text-slate-500 mt-0.5'>แจ้ง Model &amp; Env</div></div>
+            </div>
+
+            <div class="arch-card bg-slate-50 rounded-xl border border-slate-200 p-3 flex flex-col items-center text-center">
+              <div class="w-9 h-9 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center mb-2">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="10" cy="8" r="4"></circle>
+                  <path d="M3 20a7 7 0 0 1 11-5.8"></path>
+                  <circle cx="17" cy="17" r="3"></circle>
+                  <path d="M19.5 19.5L22 22"></path>
+                </svg>
+              </div>
+              <div class="text-xs font-bold text-slate-800 leading-snug">STEP 2: คนคุมสร้าง Key<div class='text-[11px] font-normal text-slate-500 mt-0.5'>ตั้ง Limit + ยัด Router</div></div>
+            </div>
+
+            <div class="arch-card bg-slate-50 rounded-xl border border-slate-200 p-3 flex flex-col items-center text-center">
+              <div class="w-9 h-9 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center mb-2">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="7.5" cy="15.5" r="4.5"></circle>
+                  <path d="M11 12l9-9M16 7l3 3M19 4l2 2"></path>
+                </svg>
+              </div>
+              <div class="text-xs font-bold text-slate-800 leading-snug">STEP 3: ออก Router Key<div class='text-[11px] font-normal text-slate-500 mt-0.5'>แยก Key ให้ Dev</div></div>
+            </div>
+
+            <div class="arch-card bg-slate-50 rounded-xl border border-slate-200 p-3 flex flex-col items-center text-center">
+              <div class="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center mb-2">
+                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 22v-5"></path>
+                  <path d="M9 8V2"></path>
+                  <path d="M15 8V2"></path>
+                  <path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"></path>
+                </svg>
+              </div>
+              <div class="text-xs font-bold text-slate-800 leading-snug">STEP 4: Dev เอาไป Plug<div class='text-[11px] font-normal text-slate-500 mt-0.5'>เข้า Services ได้เลย</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Blast Radius Matrix -->
+        <div class="lg:col-span-5 bg-slate-50 rounded-xl border border-slate-200 p-4">
+          <div class="text-sm font-bold text-slate-900 mb-2.5">Blast Radius Matrix</div>
+          <ul class="space-y-2.5 text-xs sm:text-[13px] text-slate-700 leading-relaxed">
+            <li class="flex items-start gap-2">
+              <span class="shrink-0">🔴</span>
+              <span>
+                <strong class="text-slate-900">Service โดนแฮก:</strong> Rotate Router Key เฉพาะตัวนั้น (gg ez pz ไม่กระทบ Provider)
+              </span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="shrink-0">🔥</span>
+              <span>
+                <strong class="text-slate-900">Router โดนแฮก:</strong> Rotate Provider Key + Rebuild Router ใหม่ (IP Allowlist กันตรงนี้ไม่ได้)
+              </span>
+            </li>
+            <li class="flex items-start gap-2">
+              <span class="shrink-0">⚠️</span>
+              <span>
+                <strong class="text-slate-900">No Sensitive Data / No PII:</strong> ออกแบบให้หลุดแล้วก็ทำอะไรไม่ได้ + เช็กเงื่อนไขข้อมูลกับ Provider ด้วย
+              </span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dark Footer Banner -->
+    <div class="rounded-2xl bg-[#1e293b] text-white px-5 py-3.5 text-center shadow-md avoid-break">
+      <p class="text-xs sm:text-sm font-semibold tracking-wide">
+        Security Balance: Confidentiality (C) · Integrity (I) · Availability (A) | รักษาความปลอดภัยให้พอดี ไม่ใช่ปลอดภัยจัดจนเข้าถึงไม่ได้! <br>(ระบบคุณปลอดภัยมากครัช เข้ายังไม่ได้ แฮกได้ก็เก่งอ่ะ lol)
+      </p>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 2: INTERACTIVE ARCHITECTURE & BLAST RADIUS VISUALIZER         -->
+  <!-- ===================================================================== -->
+  <section id="visualizer" class="max-w-[1320px] mx-auto px-4 sm:px-6 py-10 page-break-before">
+    <!-- Section Divider & Header -->
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+
+      <!-- Visualizer Header + 3 Mode Switcher Tabs -->
+      <div class="px-5 py-4 border-b border-slate-200 bg-white flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-slate-900 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"/>
+              <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">
+                Interactive Architecture &amp; Blast Radius
+              </h2>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono-code font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                3-Layer Security
+              </span>
+            </div>
+            <p class="text-xs text-slate-500">
+              ลองกดสลับทั้ง 3 โหมด เพื่อดูรายละเอียดแต่ละกล่อง ไล่ Flow การขอ Key และจำลองตอนระบบโดนเจาะ
+            </p>
+          </div>
+        </div>
+
+        <!-- 3 Mode Switcher Tabs -->
+        <nav class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200/80 self-start lg:self-auto overflow-x-auto max-w-full" role="tablist">
+          <button
+            id="tab-arch"
+            type="button"
+            onclick="setMode('arch')"
+            class="mode-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap flex items-center gap-1.5"
+          >
+            <span class="w-2 h-2 rounded-full bg-indigo-500"></span>
+            1. ภาพรวม 3 Layers
+          </button>
+          <button
+            id="tab-flow"
+            type="button"
+            onclick="setMode('flow')"
+            class="mode-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap flex items-center gap-1.5"
+          >
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            2. Step-by-Step Flow
+          </button>
+          <button
+            id="tab-sim"
+            type="button"
+            onclick="setMode('sim')"
+            class="mode-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap flex items-center gap-1.5"
+          >
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span>
+            3. จำลองตอนหลุด
+          </button>
+          <button
+            id="tab-scale"
+            type="button"
+            onclick="setMode('scale')"
+            class="mode-tab px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all whitespace-nowrap flex items-center gap-1.5"
+          >
+            <span class="w-2 h-2 rounded-full bg-sky-500"></span>
+            4. Designed to Scale
+          </button>
+        </nav>
+      </div>
+
+      <!-- Visualizer Workspace Grid -->
+      <div class="p-4 sm:p-6 bg-slate-50/50 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- LEFT PANEL: Dynamic Inspector / Flow / Sim Controls -->
+        <aside class="lg:col-span-4 flex flex-col gap-4">
+          <div id="left-panel-content" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <!-- Rendered by JS -->
+          </div>
+
+          <!-- Quick Legend Card -->
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 text-xs text-slate-600 shadow-sm">
+            <div class="font-semibold text-slate-800 mb-2.5 flex items-center justify-between">
+              <span>สถานะบนแผนภาพ</span>
+              <span class="font-mono-code text-[10px] text-slate-400">LIVE STATE</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-emerald-500 ring-4 ring-emerald-50"></span>
+                <span>ปกติ (Safe)</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-rose-500 ring-4 ring-rose-50"></span>
+                <span>โดนเจาะ / Key หลุด</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full bg-amber-500 ring-4 ring-amber-50"></span>
+                <span>มีความเสี่ยง</span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-3 h-3 rounded-full border-2 border-dashed border-slate-400 bg-slate-100"></span>
+                <span>ถูก Revoke</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- MAIN STAGE: Interactive SVG Architecture Canvas -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+          <!-- Stage Toolbar -->
+          <div class="px-4 py-2.5 border-b border-slate-200 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span id="stage-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">
+                Mode 1: 3-Layer Architecture
+              </span>
+              <span id="stage-hint" class="text-xs text-slate-500">
+                คลิกที่กล่องใดก็ได้เพื่อดูรายละเอียด
+              </span>
+            </div>
+            <div id="stage-status-pill" class="text-xs font-mono-code px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">
+              ● SYSTEM HEALTHY
+            </div>
+          </div>
+
+          <!-- Dot-Grid SVG Container -->
+          <div id="svg-stage-wrapper" class="dot-grid relative w-full p-2 sm:p-4 overflow-x-auto">
+            <svg
+              id="arch-svg"
+              viewBox="0 0 880 600"
+              class="w-full h-auto min-w-[640px] select-none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <defs>
+                <marker id="arrow-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#94a3b8" />
+                </marker>
+                <marker id="arrow-indigo" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#4f46e5" />
+                </marker>
+                <marker id="arrow-emerald" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+                </marker>
+                <marker id="arrow-rose" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48" />
+                </marker>
+                <marker id="arrow-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#d97706" />
+                </marker>
+                <filter id="card-shadow" x="-10%" y="-10%" width="120%" height="125%">
+                  <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.06" />
+                </filter>
+              </defs>
+
+              <!-- Layer Backdrop Bands -->
+              <rect x="20" y="18" width="840" height="148" rx="16" fill="#ffffff" fill-opacity="0.65" stroke="#e2e8f0" stroke-dasharray="6 4" />
+              <text x="36" y="42" font-size="11" font-weight="700" fill="#64748b" letter-spacing="0.06em">LAYER 3 · SERVICES / APPLICATIONS (DEV TEAM)</text>
+
+              <rect id="band-layer2" x="20" y="210" width="840" height="178" rx="16" fill="#f0fdf4" fill-opacity="0.45" stroke="#bbf7d0" stroke-dasharray="6 4" />
+              <text id="band-layer2-label" x="36" y="234" font-size="11" font-weight="700" fill="#15803d" letter-spacing="0.06em">LAYER 2 · AI ROUTER / GATEWAY &amp; CONTROL PLANE</text>
+
+              <rect x="20" y="432" width="840" height="150" rx="16" fill="#eef2ff" fill-opacity="0.45" stroke="#c7d2fe" stroke-dasharray="6 4" />
+              <text x="36" y="456" font-size="11" font-weight="700" fill="#4338ca" letter-spacing="0.06em">LAYER 1 · AI PROVIDERS (MANAGED BY DEVOPS / LEAD)</text>
+
+              <!-- Standard 3-Layer Connections -->
+              <g id="edges-standard">
+                <path id="edge-webapp-router" d="M 165 144 C 165 200, 390 190, 390 250" fill="none" stroke="#cbd5e1" stroke-width="2.2" marker-end="url(#arrow-slate)" />
+                <path id="edge-backend-router" d="M 440 144 L 440 250" fill="none" stroke="#cbd5e1" stroke-width="2.2" marker-end="url(#arrow-slate)" />
+                <path id="edge-agent-router" d="M 715 144 C 715 200, 490 190, 490 250" fill="none" stroke="#cbd5e1" stroke-width="2.2" marker-end="url(#arrow-slate)" />
+                <path id="edge-secrets-router" d="M 248 308 L 315 308" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="4 4" marker-end="url(#arrow-slate)" />
+                <path id="edge-router-langfuse" d="M 565 308 L 632 308" fill="none" stroke="#cbd5e1" stroke-width="2.2" stroke-dasharray="4 4" marker-end="url(#arrow-slate)" />
+                <path id="edge-router-openai" d="M 390 366 C 390 420, 165 415, 165 474" fill="none" stroke="#cbd5e1" stroke-width="2.2" marker-end="url(#arrow-slate)" />
+                <path id="edge-router-gemini" d="M 440 366 L 440 474" fill="none" stroke="#cbd5e1" stroke-width="2.2" marker-end="url(#arrow-slate)" />
+                <path id="edge-router-anthropic" d="M 490 366 C 490 420, 715 415, 715 474" fill="none" stroke="#cbd5e1" stroke-width="2.2" marker-end="url(#arrow-slate)" />
+              </g>
+
+              <!-- Direct Bypass Connections (No-Router Sim) -->
+              <g id="edges-direct" class="hidden">
+                <path id="edge-direct-1" d="M 165 144 L 165 474" fill="none" stroke="#e11d48" stroke-width="2.6" class="flow-danger" marker-end="url(#arrow-rose)" />
+                <path id="edge-direct-2" d="M 440 144 L 440 474" fill="none" stroke="#e11d48" stroke-width="2.6" class="flow-danger" marker-end="url(#arrow-rose)" />
+                <path id="edge-direct-3" d="M 715 144 L 715 474" fill="none" stroke="#e11d48" stroke-width="2.6" class="flow-danger" marker-end="url(#arrow-rose)" />
+                <path d="M 165 144 C 240 280, 380 340, 440 474" fill="none" stroke="#f43f5e" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.7" />
+                <path d="M 165 144 C 320 260, 560 320, 715 474" fill="none" stroke="#f43f5e" stroke-width="1.6" stroke-dasharray="4 4" opacity="0.7" />
+              </g>
+
+              <!-- Animated Data Packets Layer (Step 6) -->
+              <g id="packets-layer" class="hidden">
+                <circle r="5.5" fill="#4f46e5">
+                  <animateMotion dur="1.4s" repeatCount="indefinite" path="M 165 144 C 165 200, 390 190, 390 250" />
+                </circle>
+                <circle r="4.5" fill="#0ea5e9">
+                  <animateMotion dur="1.2s" repeatCount="indefinite" path="M 565 308 L 632 308" />
+                </circle>
+                <circle r="5.5" fill="#10b981">
+                  <animateMotion dur="1.4s" begin="0.4s" repeatCount="indefinite" path="M 390 366 C 390 420, 165 415, 165 474" />
+                </circle>
+                <circle r="4.5" fill="#f59e0b">
+                  <animateMotion dur="1.8s" begin="0.8s" repeatCount="indefinite" path="M 165 474 C 165 415, 390 420, 390 366" />
+                </circle>
+              </g>
+
+              <!-- LAYER 3 NODES -->
+              <g id="node-webapp" class="arch-node" onclick="selectNode('webapp')" filter="url(#card-shadow)">
+                <rect id="pulse-webapp" x="55" y="58" width="220" height="86" rx="12" fill="none" stroke="transparent" />
+                <rect id="box-webapp" x="55" y="58" width="220" height="86" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" />
+                <circle id="dot-webapp" cx="257" cy="74" r="5" fill="#10b981" />
+                <rect x="70" y="72" width="32" height="32" rx="8" fill="#eef2ff" />
+                <g transform="translate(77,79)" stroke="#4f46e5" stroke-width="1.8" fill="none">
+                  <circle cx="9" cy="9" r="7" />
+                  <line x1="2" y1="9" x2="16" y2="9" />
+                  <path d="M9 2a10 10 0 0 1 0 14a10 10 0 0 1 0-14z" />
+                </g>
+                <text x="112" y="86" font-size="13.5" font-weight="700" fill="#0f172a">Web App</text>
+                <text x="112" y="102" font-size="11" fill="#64748b">Frontend / BFF</text>
+                <rect id="keybg-webapp" x="70" y="113" width="190" height="22" rx="6" fill="#f1f5f9" />
+                <text id="keytxt-webapp" x="80" y="128" font-size="10.5" class="font-mono-code" fill="#334155">key: rtr_webapp_A</text>
+              </g>
+
+              <g id="node-backend" class="arch-node" onclick="selectNode('backend')" filter="url(#card-shadow)">
+                <rect id="pulse-backend" x="330" y="58" width="220" height="86" rx="12" fill="none" stroke="transparent" />
+                <rect id="box-backend" x="330" y="58" width="220" height="86" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" />
+                <circle id="dot-backend" cx="532" cy="74" r="5" fill="#10b981" />
+                <rect x="345" y="72" width="32" height="32" rx="8" fill="#eef2ff" />
+                <g transform="translate(352,79)" stroke="#4f46e5" stroke-width="1.8" fill="none">
+                  <rect x="2" y="2" width="14" height="6" rx="1.5" />
+                  <rect x="2" y="10" width="14" height="6" rx="1.5" />
+                </g>
+                <text x="387" y="86" font-size="13.5" font-weight="700" fill="#0f172a">Backend Service</text>
+                <text x="387" y="102" font-size="11" fill="#64748b">Core API / Workers</text>
+                <rect id="keybg-backend" x="345" y="113" width="190" height="22" rx="6" fill="#f1f5f9" />
+                <text id="keytxt-backend" x="355" y="128" font-size="10.5" class="font-mono-code" fill="#334155">key: rtr_backend_B</text>
+              </g>
+
+              <g id="node-agent" class="arch-node" onclick="selectNode('agent')" filter="url(#card-shadow)">
+                <rect id="pulse-agent" x="605" y="58" width="220" height="86" rx="12" fill="none" stroke="transparent" />
+                <rect id="box-agent" x="605" y="58" width="220" height="86" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" />
+                <circle id="dot-agent" cx="807" cy="74" r="5" fill="#10b981" />
+                <rect x="620" y="72" width="32" height="32" rx="8" fill="#eef2ff" />
+                <g transform="translate(627,79)" stroke="#4f46e5" stroke-width="1.8" fill="none">
+                  <rect x="2" y="5" width="14" height="10" rx="2" />
+                  <line x1="9" y1="2" x2="9" y2="5" />
+                  <circle cx="6.5" cy="10" r="1" fill="#4f46e5" />
+                  <circle cx="11.5" cy="10" r="1" fill="#4f46e5" />
+                </g>
+                <text x="662" y="86" font-size="13.5" font-weight="700" fill="#0f172a">AI Agent</text>
+                <text x="662" y="102" font-size="11" fill="#64748b">Internal Automation</text>
+                <rect id="keybg-agent" x="620" y="113" width="190" height="22" rx="6" fill="#f1f5f9" />
+                <text id="keytxt-agent" x="630" y="128" font-size="10.5" class="font-mono-code" fill="#334155">key: rtr_agent_C</text>
+              </g>
+
+              <!-- LAYER 2 NODES -->
+              <g id="layer2-nodes">
+                <g id="node-secrets" class="arch-node" onclick="selectNode('secrets')" filter="url(#card-shadow)">
+                  <rect id="pulse-secrets" x="48" y="258" width="200" height="100" rx="12" fill="none" stroke="transparent" />
+                  <rect id="box-secrets" x="48" y="258" width="200" height="100" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" />
+                  <circle id="dot-secrets" cx="230" cy="274" r="5" fill="#10b981" />
+                  <rect x="62" y="272" width="32" height="32" rx="8" fill="#fef3c7" />
+                  <g transform="translate(69,279)" stroke="#d97706" stroke-width="1.8" fill="none">
+                    <rect x="3" y="8" width="12" height="8" rx="1.5" />
+                    <path d="M6 8V5a3 3 0 0 1 6 0v3" />
+                  </g>
+                  <text x="103" y="286" font-size="13" font-weight="700" fill="#0f172a">Secrets Manager</text>
+                  <text x="103" y="302" font-size="10.5" fill="#64748b">Vault / KMS (No Plaintext)</text>
+                  <rect x="62" y="318" width="172" height="24" rx="6" fill="#fffbeb" stroke="#fde68a" />
+                  <text x="72" y="334" font-size="10" class="font-mono-code" fill="#92400e">Inject Provider Keys</text>
+                </g>
+
+                <g id="node-router" class="arch-node" onclick="selectNode('router')" filter="url(#card-shadow)">
+                  <rect id="pulse-router" x="315" y="250" width="250" height="116" rx="14" fill="none" stroke="transparent" />
+                  <rect id="box-router" x="315" y="250" width="250" height="116" rx="14" fill="#ffffff" stroke="#10b981" stroke-width="2.2" />
+                  <circle id="dot-router" cx="546" cy="268" r="5.5" fill="#10b981" />
+                  <rect x="331" y="264" width="36" height="36" rx="9" fill="#ecfdf5" />
+                  <g transform="translate(339,272)" stroke="#059669" stroke-width="1.8" fill="none">
+                    <circle cx="4" cy="15" r="2.5" />
+                    <circle cx="16" cy="5" r="2.5" />
+                    <path d="M6.5 15h4a3 3 0 0 0 3-3V8" />
+                  </g>
+                  <text x="377" y="280" font-size="14" font-weight="700" fill="#0f172a">AI Router / Gateway</text>
+                  <text x="377" y="297" font-size="11" fill="#059669" font-weight="500">OrcaRouter Lite / OpenRouter</text>
+                  <rect id="keybg-router" x="331" y="312" width="218" height="38" rx="7" fill="#f8fafc" stroke="#e2e8f0" />
+                  <text id="keytxt-router-1" x="341" y="327" font-size="10" class="font-mono-code" fill="#334155">• Central BaseURL &amp; Proxy</text>
+                  <text id="keytxt-router-2" x="341" y="342" font-size="10" class="font-mono-code" fill="#64748b">• Rate Limit / Model Allowlist</text>
+                </g>
+
+                <g id="node-langfuse" class="arch-node" onclick="selectNode('langfuse')" filter="url(#card-shadow)">
+                  <rect id="pulse-langfuse" x="632" y="258" width="200" height="100" rx="12" fill="none" stroke="transparent" />
+                  <rect id="box-langfuse" x="632" y="258" width="200" height="100" rx="12" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.8" />
+                  <circle id="dot-langfuse" cx="814" cy="274" r="5" fill="#10b981" />
+                  <rect x="646" y="272" width="32" height="32" rx="8" fill="#e0f2fe" />
+                  <g transform="translate(653,279)" stroke="#0284c7" stroke-width="1.8" fill="none">
+                    <polyline points="2 12 6 8 10 11 16 4" />
+                    <line x1="2" y1="16" x2="16" y2="16" />
+                  </g>
+                  <text x="687" y="286" font-size="13" font-weight="700" fill="#0f172a">Observability</text>
+                  <text x="687" y="302" font-size="10.5" fill="#64748b">Langfuse / Audit Logs</text>
+                  <rect x="646" y="318" width="172" height="24" rx="6" fill="#f0f9ff" stroke="#bae6fd" />
+                  <text x="656" y="334" font-size="10" class="font-mono-code" fill="#0369a1">Mask PII · No Keys in Log</text>
+                </g>
+              </g>
+
+              <!-- LAYER 1 NODES -->
+              <g id="node-openai" class="arch-node" onclick="selectNode('openai')" filter="url(#card-shadow)">
+                <rect id="pulse-openai" x="55" y="474" width="220" height="88" rx="12" fill="none" stroke="transparent" />
+                <rect id="box-openai" x="55" y="474" width="220" height="88" rx="12" fill="#ffffff" stroke="#a5b4fc" stroke-width="1.8" />
+                <circle id="dot-openai" cx="257" cy="490" r="5" fill="#10b981" />
+                <rect x="70" y="488" width="32" height="32" rx="8" fill="#f1f5f9" />
+                <text x="86" y="509" text-anchor="middle" font-size="14" font-weight="700" fill="#0f172a">AI</text>
+                <text x="112" y="502" font-size="13.5" font-weight="700" fill="#0f172a">OpenAI</text>
+                <text x="112" y="518" font-size="10.5" fill="#64748b">Budget Alert + Restriction</text>
+                <rect id="keybg-openai" x="70" y="530" width="190" height="22" rx="6" fill="#eef2ff" />
+                <text id="keytxt-openai" x="80" y="545" font-size="10.5" class="font-mono-code" fill="#3730a3">sk-proj-REAL-OPENAI</text>
+              </g>
+
+              <g id="node-gemini" class="arch-node" onclick="selectNode('gemini')" filter="url(#card-shadow)">
+                <rect id="pulse-gemini" x="330" y="474" width="220" height="88" rx="12" fill="none" stroke="transparent" />
+                <rect id="box-gemini" x="330" y="474" width="220" height="88" rx="12" fill="#ffffff" stroke="#a5b4fc" stroke-width="1.8" />
+                <circle id="dot-gemini" cx="532" cy="490" r="5" fill="#10b981" />
+                <rect x="345" y="488" width="32" height="32" rx="8" fill="#f1f5f9" />
+                <text x="361" y="509" text-anchor="middle" font-size="14" font-weight="700" fill="#2563eb">G</text>
+                <text x="387" y="502" font-size="13.5" font-weight="700" fill="#0f172a">Google Gemini</text>
+                <text x="387" y="518" font-size="10.5" fill="#64748b">Project Key + Quota</text>
+                <rect id="keybg-gemini" x="345" y="530" width="190" height="22" rx="6" fill="#eef2ff" />
+                <text id="keytxt-gemini" x="355" y="545" font-size="10.5" class="font-mono-code" fill="#3730a3">AIzaSy-REAL-GEMINI</text>
+              </g>
+
+              <g id="node-anthropic" class="arch-node" onclick="selectNode('anthropic')" filter="url(#card-shadow)">
+                <rect id="pulse-anthropic" x="605" y="474" width="220" height="88" rx="12" fill="none" stroke="transparent" />
+                <rect id="box-anthropic" x="605" y="474" width="220" height="88" rx="12" fill="#ffffff" stroke="#a5b4fc" stroke-width="1.8" />
+                <circle id="dot-anthropic" cx="807" cy="490" r="5" fill="#10b981" />
+                <rect x="620" y="488" width="32" height="32" rx="8" fill="#f1f5f9" />
+                <text x="636" y="509" text-anchor="middle" font-size="14" font-weight="700" fill="#b45309">C</text>
+                <text x="662" y="502" font-size="13.5" font-weight="700" fill="#0f172a">Anthropic</text>
+                <text x="662" y="518" font-size="10.5" fill="#64748b">Workspace Key + Limit</text>
+                <rect id="keybg-anthropic" x="620" y="530" width="190" height="22" rx="6" fill="#eef2ff" />
+                <text id="keytxt-anthropic" x="630" y="545" font-size="10.5" class="font-mono-code" fill="#3730a3">sk-ant-REAL-CLAUDE</text>
+              </g>
+
+              <!-- Overlay Banner for No-Router Sim -->
+              <g id="norouter-banner" class="hidden">
+                <rect x="255" y="274" width="370" height="68" rx="12" fill="#fff1f2" stroke="#fda4af" stroke-width="2" stroke-dasharray="6 4" />
+                <text x="440" y="302" text-anchor="middle" font-size="14" font-weight="700" fill="#be123c">ไม่มี AI Router คั่นกลาง!</text>
+                <text x="440" y="324" text-anchor="middle" font-size="11.5" fill="#9f1239">ทุก Service ถือ Provider Key จริงแล้วยิงตรง หลุดทีเดียวพังทั้งองค์กร</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- Iframe Stage (Mode 4: Designed to Scale) -->
+          <div id="iframe-stage-wrapper" class="hidden w-full bg-slate-100 flex flex-col">
+            <div class="px-4 py-2 bg-white border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span class="font-mono-code text-slate-500 truncate">https://qu33n1x.github.io/67</span>
+              <a
+                href="https://qu33n1x.github.io/67"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-slate-900 text-white font-medium hover:bg-slate-800 transition-colors shrink-0"
+              >
+                เปิดในแท็บใหม่ ↗
+              </a>
+            </div>
+            <iframe
+              id="scale-iframe"
+              src="https://qu33n1x.github.io/67"
+              title="Designed to Scale"
+              class="w-full h-[560px] bg-white border-0"
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+            ></iframe>
+          </div>
+
+          <!-- Takeaway Bar -->
+          <div class="px-5 py-3 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600">
+            <div>
+              <strong class="text-slate-800">หลักคิดสำคัญ (Assume Breach):</strong>
+              อย่ามัวหาทางให้ไม่มีวันหลุด ออกแบบให้ <span class="text-indigo-700 font-semibold">"หลุดแล้วไง? ตัดสิทธิ์ไว ไม่ลามทั้งองค์กร" - ซิกส์เซเว่น ไม่ได้กล่าว</span>
+            </div>
+            <div class="font-mono-code text-[11px] text-slate-400 shrink-0">
+              CIA Balance · Least Privilege
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 2B: DESIGNED TO SCALE INTERACTIVE (FULL-WIDTH STAGE)          -->
+  <!-- ===================================================================== -->
+  <section id="designed-to-scale" class="max-w-[1320px] mx-auto px-4 sm:px-6 py-10">
+    <div class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-200 bg-white flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-slate-900 text-white flex items-center justify-center shadow-sm shrink-0">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3l9 5-9 5-9-5z"/>
+              <path d="M3 13l9 5 9-5"/>
+              <path d="M3 17l9 5 9-5"/>
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">
+                Designed to Scale Interactive
+              </h2>
+              <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-mono-code font-medium bg-slate-100 text-slate-600 border border-slate-200">
+                Full Width
+              </span>
+            </div>
+            <p class="text-xs text-slate-500">
+              หน้า Interactive แบบเต็มพื้นที่จาก qu33n1x.github.io/67 กดไล่ทีละ step ได้เลย หรือเปิดในแท็บใหม่เพื่อดูเต็มจอ
+            </p>
+          </div>
+        </div>
+        <a href="https://qu33n1x.github.io/67" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-medium hover:bg-slate-800 transition-colors shrink-0">
+          เปิดในแท็บใหม่ ↗
+        </a>
+      </div>
+      <div class="bg-slate-100">
+        <iframe
+          src="https://qu33n1x.github.io/67"
+          title="Designed to Scale"
+          class="w-full h-[820px] bg-white border-0"
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+        ></iframe>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 3: บทความฉบับเต็ม                                            -->
+  <!-- ===================================================================== -->
+  <section id="article" class="max-w-[1140px] mx-auto px-4 sm:px-6 pt-4 pb-10 page-break-before">
+    <article class="bg-white rounded-3xl border border-slate-300/90 shadow-sm p-6 sm:p-10">
+      <div class="max-w-4xl mx-auto article-body">
+<div class="border-b border-slate-200 pb-5 mb-7">
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 leading-snug">
+            แนวทางการใช้ Password Manager การแชร์ secret ร่วม ผ่านช่องทางที่ปลอดภัย เช่น Vault และแนวทางการ Design การใช้ API key ของ services
+          </h2>
+        </div>
+
+        <h3>1. Password Manager</h3>
+        <p>
+          หาตัวที่น่าเชื่อถือ สำหรับองค์กรที่ users ไม่ได้ technical มาก ก็ให้เน้นไปทาง friendly / pricing / confirmed audited (พวกที่มี SOC 2 หรือ ISO 27001 รับรอง)
+          แล้วเรื่อง Password Manager ที่อยู่บน cloud ก็ไม่ได้แปลว่าไม่ปลอดภัยเสมอไปนะ เพราะ cloud = เครื่องคนอื่น ส่วนใหญ่ถ้า App ที่มีการ Audited แล้วมักจะมีเข้ารหัสข้อมูลฝั่งเราก่อนส่งขึ้น cloud (App Zero-Knowledge)
+        </p>
+        <p>
+          อันนี้ต้องปรับความเข้าใจกันนิดนึงว่าใช้ <strong>Password Manager</strong> แล้วปลอดภัย 100% แม้แต่พวกเขาเองก็มีโดนแฮกกันอยู่อย่าง App  1Password , LastPass ก็เป็นข่าวดังมาแล้ว  แปลว่าหลุดแล้วโจรก็ได้รหัสเราไปเลยใช่มั้ย ? 
+          ย้อนไปที่บอกว่าถ้าแอป confirmed audited แล้ว เขาจะมีการเข้ารหัสข้อมูลฝั่งเราเองก่อนส่งขึ้น cloud (App Zero-Knowledge) ดังนั้นโจรที่แฮก cloud ของเขาไปก็จะได้แต่ข้อมูลเข้ารหัสของเราไปเท่านั้น แต่โจรจะไม่สามารถถอดรหัสออกมาเป็นรหัสผ่านจริงๆ ของเราได้ เพราะเขาไม่มี Master Password ของเรา
+       </p>         
+          และมีเทคนิคที่จะช่วยเราอีกอย่างคือ การเติมอะไร หรือแก้ไขบางอย่างในรหัสของเราที่เรารู้อยู่คนเดียวก่อนบันทึกลง Password Manager 
+          สมมตินะบันทึกรหัสผ่านเป็น <code class="font-mono-code text-xs bg-slate-100 px-1.5 py-0.5 rounded">LnWp@55w0rDz4@67</code> แล้วเวลาใช้จริงค่อยมาพิมพ์เบิ้ลเป็น <code class="font-mono-code text-xs bg-slate-100 px-1.5 py-0.5 rounded">LnWp@55w0rDz4@67LnWp@55w0rDz4@67</code> เองก็พอช่วยได้
+          แต่ไม่ได้แนะนำให้ทำแบบนั้น แค่บอกว่าช่วยได้ส่วนนึงเวลาถ้า Password Manager เองหลุดไปอีกที แล้วบางแอปก็มีฟังก์ชันสุ่ม salt ของจริง ที่มีข้อมูลสุ่มตัวแอป มันแอบผสมให้เบื้องหลังตอนเอา Master Password ของเราไปทำ KDF / เข้ารหัส เราไม่ต้องมานั่งจำสูตรต่อคำเอง หน้าที่เราคือตั้ง Master Password ให้แข็งๆ ไม่ซ้ำกับที่อื่น แล้วก็เปิด MFA ไว้ เวลาระบบกลางโดน Leaked หรือโดน Hack โจรก็เอาไปใช้ยากขึ้นเยอะ 
+          (พักตรงนี้ไว้ก่อนเพราะการใช้งานจริงถ้ายิ่งซับซ้อนต่อการใช้ สุดท้ายก็จะทำให้ผิดในหลักการใช้งานจริงที่ไม่ Availability)
+  
+        <p>
+          
+        </p>
+
+        <h3>2. การแชร์ secret</h3>
+        <p>
+          ธรรมชาติของการแชร์ข้อมูล คือ ทำให้คนทราบข้อมูลนั้นอยู่แล้ว สุดท้ายยังไงก็มีคนรู้และเห็นข้อมูลนั้นอยู่ดี
+        </p>
+        <p>
+          จากประสบการณ์ องค์กรอย่าง Bank / Fin Tech เวลาจะแชร์รหัส เขาจะมี Vault ในการส่งรหัสกัน โดยระบบปลายทางเองนั้นก็มีตัวรองรับ Vault นั้น ยกตัวอย่าง แชร์ 1 ครั้ง รหัสเปลี่ยนตลอด (Dynamic Secret) หรือจะเข้าระบบสำคัญต้องขออนุมัติให้ใครแชร์ Vault นั้นก่อน
+        </p>
+        <p>
+          กรณีไม่ได้มีระบบ Vault ที่ดีก็อาจจะจัดการผ่าน Password Manager เช่น การแชร์ด้วย One-Time Share ผ่านช่องทางที่ปลอดภัย และบางแอปก็สามารถระบุ email ฯลฯ เพื่อยืนยันตัวตนในการเปิดดู secret นั้นได้ ประเด็นคือแค่อย่างน้อยก็มีบันทึกนะว่าแชร์อะไรให้ใครยังไง มีใครเปิดได้บ้าง แล้วที่เหลือยังไงมันก็คุมไม่ได้อยู่แล้ว เพราะต่อให้ถ้าเมลคนรับสีเข่วหลีติดีแค่ไหน จะผูกกับ SSO + MFA ความลับมันก็โผล่ในทางใดทางนึงอยู่ดีถ้าใช้ way นี้
+        </p>
+        <p>
+          อย่างที่เล่าตอนแรก ถ้าความลับสูง ระบบมันก็จะอีกรูปแบบนึง การจัดการและลงทุนมันก็ต่างกัน จึงย้ำให้ดูบริบทและการใช้งานขององค์กรด้วย
+        </p>
+
+        <div class="my-6 rounded-2xl bg-slate-50 border border-slate-200 p-5 space-y-3">
+          <div class="font-bold text-slate-900 text-sm">ตัวอย่างหน้างาน (ทีม Operation กับ KeePass Local)</div>
+          <p class="!mb-2 text-sm">
+            สมมติปลายทางคนที่ต้องรู้รหัสคือระดับ operation ที่ต้องติดตั้งเครื่องหน้างานงี้ ได้รหัส เราก็ต้องสอน เครื่องเรามี KeePass นะ KeePass มันเป็น Password Manager เก็บรหัสแบบ Local ไม่ออนไลน์ แทนการใช้พวก Plaintext
+          </p>
+          <div class="text-sm text-slate-700 bg-white rounded-xl border border-slate-200 p-4 space-y-2">
+            <div class="font-semibold text-slate-900">Flow ในการแชร์รหัสให้ทีมงานที่อยู่หน้างานเพื่อเปิดอะไรบางอย่าง:</div>
+            <p class="!mb-1 text-sm">
+              แชร์รหัสผ่าน One-Time สำหรับเปิด KeePass → ทีมงานเปิด One-Time ! ป๊าบ Logs ไปไอนี่รู้ละหนึ่ง
+            </p>
+            <p class="!mb-1 text-sm">
+              ทีมงานอ่านรหัส เปิด KeePass ได้แล้ว ก็ได้รหัสเข้าอย่างอื่นต่อที่ Local (หน้างาน) (ดังนั้นระหว่างทางที่แชร์ไม่ว่าจะผ่านไลน์ นู่นนี่นั่น ก็ไม่รู้ว่ามีรหัสอะไรอีกที่ Local เพราะ KeePass เปิดไม่ได้จากออนไลน์)
+            </p>
+          </div>
+        </div>
+
+
+        <div class="my-6 rounded-2xl bg-indigo-50/60 border border-indigo-200 p-5 space-y-2.5">
+          <div class="font-bold text-indigo-950 text-sm">อย่างหลักสูตร CISSP ตำราดังในวงการสีเข่วหลีติ ก็ยังสอนเน้นเรื่อง Availability</div>
+          <ol class="list-decimal pl-5 space-y-2 text-sm text-slate-800 leading-relaxed">
+            <li>Security ต้องสนับสนุนธุรกิจ (Business Enabler) ด้วย ถ้าระบบยืนยันตัวตนเข้มงวดเกินไปจนพนักงานหรือลูกค้าเข้าใช้งานระบบไม่ได้ ถือว่าคุณกำลังทำลาย Availability ด้วยตัวคุณเอง (Self-inflicted Denial of Service) ซึ่งส่งผลเสียต่อธุรกิจไม่ต่างจากการถูกแฮกเกอร์โจมตี</li>
+            <li>เป้าหมายของระบบคือการใช้งาน ข้อมูลที่ปลอดภัย 100% (เช่น ถอดปลั๊กเซิร์ฟเวอร์และเอาไปฝังดิน) จะไม่เกิด Disclosure หรือ Alteration แน่นอน แต่ข้อมูลนั้นไร้ประโยชน์เพราะไม่มี Availability</li>
+            <li>การสร้างสมดุล (Balance) ระหว่างเซกส์และธุรกิจคือการหาจุดสมดุลระหว่างการป้องกันภัยคุกคาม และการทำให้ระบบยังใช้งานได้อย่างราบรื่นมันถึงจะอร่อย</li>
+          </ol>
+        </div>
+
+        <h3>3. แนวทางการ Design การเรียกใช้และจัดการ API Keys (AI Agents)</h3>
+        <p>
+          กรณีนี้ไม่ได้พูดถึงการเข้าถึง หรือได้สิทธิ์ระดับ Account แต่เป็น Design พื้นฐานของการเรียกใช้และจัดการ API Keys ให้แยก Layer ประมาณนี้ก่อน
+        </p>
+
+        <h4>3.1 Provider API Keys</h4>
+        <p>
+          คือ Keys ที่ได้มาจาก Provider Agents / Models นั้นๆ โดยตรง (เรียกสั้นๆ ว่า Provider key แล้วกัน) เช่น OpenAI, Gemini
+        </p>
+        <p>
+          แปลว่าคนคุมและจัดการที่ Layer นี้ต้องมีแค่ไม่กี่ roles เช่น DevOps / Lead Dev or Tech. หรือแล้วแต่โครงสร้างขององค์กรที่แปลว่าคนถืออันนี้ได้จัดการเป็น เช่น คุม Budget / Billing / Billing rules/alert รวมถึงกำหนด restriction เท่าที่ Provider เจ้านั้นๆ รองรับ (ต้องเช็ก Docs ด้วยนะ ไม่ใช่ทุกเจ้าจะล็อก IP / Header / Domain ได้หมดทุกอย่าง)
+        </p>
+        <p>
+          ถ้ามีเหตุการณ์ผิดปกติก็ต้องดู logs เป็นว่าใครเรียกจากไหนอะไรยังไง โดยปกติมันดูได้ถ้าวางแผนสร้างเริ่มต้นตั้งแต่แรกได้ดี สมมติว่าใช้ LangFuse ฯลฯ เยอะแยะเต็มไปหมดมันตรวจได้หมด (แต่ระวังอย่าเก็บ Key หรือข้อมูลลับลง Logs ด้วยล่ะ) หรือมีความมั่นใจว่าอยู่กับคนนั้นแล้วไม่หลุด หรือหลุดได้แต่เป็นคนที่มีแผนในการจัดการได้ทันที เข้าใจว่ามันจะเกิดอะไรขึ้น 1 2 3 คือวางแผนตั้งแต่สร้าง Keys bla bla bla (ถ้าหน้าที่นี้เป็นของเขาแล้วเขาบริหารไม่ได้ นั้นก็รับรองได้ว่าหลุดทั้งองค์กรแน่ ถ้าคนคุมเองยังหลุดนะ crying)
+        </p>
+
+        <h4>3.2 Services Layer</h4>
+        <p>
+          ไม่ว่าจะเว็บแอป แอปฯลฯ อะไรก็ตามที่ต้องไป Connect เพื่อเรียก Agents นั้นๆ (เรียก AI นั่นแหล่ะ) โดยปกติก็จะเรียกผ่าน API Keys กัน ถูกมั้ย?
+          ยกตัวอย่างว่าเรียก BaseURL Provider นั้นๆ ตามด้วย Keys แปลว่าแอปฯ หรือ Services นั้นๆ ต้องมะรุมตุ้มเม้งไปหา Provider API Keys
+        </p>
+        <p class="font-bold text-rose-700">
+          ถ้าหลุด ก็ชิบหายวายป่วง
+        </p>
+        <p>
+          โดยทั่วไปแบบ Basic เขาก็จะวางอีก Layer มาคั่นเพื่อจัดการ Provider API Keys อีกที
+        </p>
+
+        <h4>3.3 AI Router</h4>
+        <p>
+          คืออะไร ถามเอไอแล้ว มันบอกว่า <em class="text-slate-600">"AI routers (also called AI gateways) act as a single OpenAI-compatible proxy between your application and multiple providers (OpenAI, Anthropic, Google, etc.)."</em> ตามนั่น อันนี้แหล่ะที่บอกว่าตัวจัดการ Provider API Keys อีกที จะงอก จะลบ จะอะไรก็ง่าย โดยไม่ต้องยุ่งกับ Provider API Keys เลย ปล่อยให้มันอยู่ไป
+        </p>
+        <figure class="my-5">
+          <img src="https://qu33n1x.github.io/67/ai-gateway-diagram.jpg" alt="แผนภาพ AI Gateway: Your App ใช้ API Key เดียวเรียกผ่าน API Gateway ที่มี Routing, Fallback และ Cost Tracking ไปยัง OpenAI, Anthropic, Google และ DeepSeek" class="w-full rounded-xl border border-slate-200 shadow-sm" loading="lazy">
+          <figcaption class="text-xs text-slate-500 text-center mt-2">แนวคิด AI Gateway: Application ใช้ API Key เดียวเรียกผ่านตัวกลาง ที่ทำ Routing, Fallback และ Cost Tracking ก่อนกระจายไปยัง Provider หลายราย</figcaption>
+        </figure>
+        <p>
+          มีหลายยี่ห้อ เช่น OpenRouter, OrcaRouter ฯลฯ หรือจะเอา OrcarouterLite มาวางเป็น Local เองยังได้ สมมติว่าใช้ Orcarouter-lite ทำเป็น router local พอสร้าง router เสร็จ หน้าที่คนคุม Provider key ก็จะเอา Provider key ไปยัด (เก็บผ่าน Secret Manager นะ ไม่ใช่แปะ Plaintext ไว้ในไฟล์ config) เพื่อให้ router มัน proxy ไปหา Provider key แปลว่า Agents จาก Provider key ตอบไรมา router มันก็ตอบแบบนั้นไปหา services นั่นแหล่ะ
+        </p>
+        <p>
+          อ้าว แล้วจะต่อกับ Services ยังไง จะเอาแอปไปต่อกับ API อะไร นี่หล่ะพอยัด Provider key ใส่ router ได้ router ก็จะสร้าง BaseURL และ Keys (AI API ที่เราต่อๆ กันนั่นแหล่ะ เพียงแต่เป็นของ router แทน) ที่เราจัดการเองได้เลย แล้วเอา BaseURL / Keys ที่ได้จาก router นี่แหล่ะไปใช้กับ Services (แยก Key กันคนละ Service นะ อย่าใช้รวมกัน)
+        </p>
+        <p>
+          แปลว่า Services ไม่ต้องรู้ Provider API Keys จริงๆ เลย และไอ router ของเรานี้จะวาง Logs ดักก็ได้ เช่น อย่าง LangFuse มาคั่นก็ดูได้สบายตา รู้ไปโม้ดว่าเอ็งคุยอะไรใน Sessions ฮั่นแน่! Services โดนแฮกหรอ? เปลี่ยนใหม่สิ rotate แบบ gg ez pz
+        </p>
+        <p>
+          Router โดนแฮกหล่ะ อ่ะฮ่าา จุดนี้ Provider key ก็อาจจะรั่วละ Router = ที่เก็บ Provider key คิดว่ามันรั่วแล้วกัน ก็งอก router ใหม่และ rotate Provider key ซะ แต่อย่าชะล่าใจว่าตั้ง IP Allowlist ไว้แล้วจะรอดนะ เพราะถ้าโจรยึดเครื่อง Router ได้ มันก็ยิงออกทาง IP ของ Router นั่นแหล่ะ IP Allowlist กันตรงนี้ไม่ได้ ต้องรีบ Revoke / Rotate + ดู Budget Alert / Rate Limit ช่วยดักไว้
+        </p>
+
+        <h4>Flow การทำงาน</h4>
+        <ol class="list-decimal pl-5 space-y-2 text-slate-800 mb-5 leading-relaxed">
+          <li>Dev. งอก Services → Dev. บอกว่า เอ้ย Services ฉันหน่ะ ต้องเรียก AI Agents ตัวนั้นนู่นนี่โน่น จะเอา GPT Astronous Opus Fable 8.0 มาใช้หน่อย</li>
+          <li>คนคุม Provider key ก็สร้าง Provider key จัดการ restricted ตามที่ Provider รองรับ (IP / Project / Permissions / Budget alert อะไรก็ว่าไป) แล้วก็เอาไปยัด router แล้วก็งอก router BaseURL / Keys แยกให้ Dev. ใช้ซะ จะเอากี่อันก็เอาไป</li>
+          <li>Dev. เอาไป plug. กับ Services/Apps ที่ตัวเองเขียน ที่เหลือก็.. ตามที่ทำปกติ</li>
+        </ol>
+
+        <div class="my-6 rounded-2xl bg-slate-900 text-slate-100 p-5 space-y-2">
+          <p class="!text-white !mb-1 font-semibold">
+            อย่าไปหาทางที่มันจะไม่หลุด หรือจะไม่มีช่องโหว่ ลองคิดว่าหลุดแล้วไง ไม่เสียหาย แก้ไขได้ gg ez เอาไปก็ทำไรไม่ได้
+          </p>
+          <p class="!text-slate-300 !mb-0 text-sm">
+                    ย้ำว่าทั้งหมดเป็นไอเดียกลางๆ จากประสบการณ์ ซึ่งในการใช้งานจริงควรดู Availability ขององค์กรเราเองด้วย ในด้าน Security ประเด็นหลักที่จำง่ายๆ ก็ <br>รักษาความลับให้ได้ถ้าไม่มีสิทธิก็ห้ามได้สิ่งนั้นไป (C) รักษาความถูกต้องของข้อมูลทำยังไงเราจะเชื่อข้อมูลนั้นได้ ไม่มีใครมาทำลายหรือแก้ไขได้ (I) <br>สุดท้ายต้องเข้าถึงได้ตลอด (A) ทุกอย่างต้อง Balance ไม่ใช่ว่ารักษาทุกอย่างแข็ง แต่เข้าถึงยาก อันนี้ก็ไม่ใช่
+  </p>
+        </div>
+
+                <div class="my-6 rounded-2xl bg-slate-900 text-slate-100 p-5 space-y-2">
+          <p class="!text-white !mb-1 font-semibold">
+              อ้าวแล้วถ้าโดนแฮกอีกหล่ะ ... ก็ต้องบอกว่า "อย่าให้มี ครั้งที่ 3"<br>แล้วถ้าโดนอีกหล่ะ "ครั้งที่ 4 ไม่ควร"
+          </p>
+        </div>
+
+        <div class="mt-6 rounded-2xl bg-amber-50/70 border border-amber-200 p-5 space-y-2 text-sm text-slate-800">
+          <div class="font-bold text-amber-950">จุดที่ควรแยกก่อนเอาไปใช้จริง</div>
+          <ol class="list-decimal pl-5 space-y-1.5 leading-relaxed">
+            <li>Password Manager กับ Secrets Manager ไม่ต้องเป็นตัวเดียวกันก็ได้ เพราะ Password Manager เอาไว้ให้คนเก็บ login ส่วน Secrets Manager เอาไว้ให้ Apps / Services ดึงไปรัน</li>
+            <li>AI Router ไม่ใช่เกราะกันกระสุน 100% มันแค่ช่วยแยก Key กับรวมศูนย์คุมได้ง่ายขึ้น ถ้า Router โดนยึดก็ต้องถือว่า Provider Keys ข้างในเสี่ยงแล้ว</li>
+            <li>No sensitive data, No PII ฯลฯ แต่จำไว้ว่าไม่มี PII ก็ไม่ได้แปลว่ารอดกฎหมาย 100% นะ ต้องดูด้วยว่าส่งข้อมูลอะไรไปให้ Provider, Logs/Traces เก็บไว้นานแค่ไหน, เขาเอาไปเทรนต่อมั้ยเราต้องตรวจสอบและรู้ได้ด้วย</li>
+          </ol>
+        </div>
+
+      </div>
+    </article>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- SECTION 4: แหล่งอ้างอิงและมาตรฐานที่เกี่ยวข้อง ที่เอไอเจนมาให้ จริงมั้ยไม่รู้ ตรวจสอบเองอีกที                        -->
+  <!-- ===================================================================== -->
+  <section id="references" class="max-w-[1140px] mx-auto px-4 sm:px-6 pb-16">
+    <div class="bg-white rounded-3xl border border-slate-300/90 shadow-sm p-6 sm:p-10">
+      <div class="mb-6 pb-4 border-b border-slate-200">
+        <span class="inline-flex items-center px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold mb-2">
+          References &amp; Standards
+        </span>
+        <h2 class="text-xl sm:text-2xl font-bold text-slate-900">
+          แหล่งอ้างอิงและมาตรฐานที่เกี่ยวข้อง ที่เอไอเจนมาให้ จริงมั้ยไม่รู้ ตรวจสอบเองอีกที
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- 1. OWASP (Top 10 + Cheat Sheets) -->
+        <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/50 avoid-break">
+          <h3 class="text-base font-bold text-slate-900 mb-3">1. OWASP</h3>
+          <ul class="space-y-3 text-xs sm:text-sm">
+            <li>
+              <a href="https://owasp.org/Top10/2025/" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-700 hover:underline">
+                OWASP Top 10:2025 ↗
+              </a>
+            </li>
+            <li>
+              <a href="https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-700 hover:underline">
+                Secrets Management Cheat Sheet ↗
+              </a>
+              <p class="text-slate-500 text-xs mt-0.5">แนวทางเก็บ แชร์ และ Rotate Secret สำหรับ Services</p>
+            </li>
+            <li>
+              <a href="https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-700 hover:underline">
+                Password Storage Cheat Sheet ↗
+              </a>
+              <p class="text-slate-500 text-xs mt-0.5">รายละเอียดเรื่อง KDF, Salt และการเก็บรหัสผ่าน</p>
+            </li>
+            <li>
+              <a href="https://cheatsheetseries.owasp.org/cheatsheets/Cryptographic_Storage_Cheat_Sheet.html" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-700 hover:underline">
+                Cryptographic Storage Cheat Sheet ↗
+              </a>
+              <p class="text-slate-500 text-xs mt-0.5">การเข้ารหัสข้อมูลและการจัดการ Key</p>
+            </li>
+          </ul>
+        </div>
+
+        <!-- 2. NIST Standards -->
+        <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/50 avoid-break">
+          <h3 class="text-base font-bold text-slate-900 mb-3">2. NIST Standards</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs sm:text-sm border-collapse">
+              <tbody class="divide-y divide-slate-200">
+                <tr>
+                  <td class="py-2 pr-3 whitespace-nowrap">
+                    <a href="https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-700 hover:underline">NIST SP 800-53 Rev. 5</a>
+                  </td>
+                  <td class="py-2 text-slate-600">AC-2, AC-5, AC-6, IA-5, AU-2, AU-6, SC-12, SC-13</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 whitespace-nowrap">
+                    <a href="https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-700 hover:underline">NIST SP 800-57 Part 1 Rev. 5</a>
+                  </td>
+                  <td class="py-2 text-slate-600">การจัดการ Cryptographic Keys ตลอดวงจรชีวิต</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 whitespace-nowrap">
+                    <a href="https://csrc.nist.gov/pubs/sp/800/207/final" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-700 hover:underline">NIST SP 800-207</a>
+                  </td>
+                  <td class="py-2 text-slate-600">Zero Trust Architecture</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 whitespace-nowrap">
+                    <a href="https://pages.nist.gov/800-63-4/sp800-63b.html" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-700 hover:underline">NIST SP 800-63B-4</a>
+                  </td>
+                  <td class="py-2 text-slate-600">Authentication &amp; Authenticator Management</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-3 whitespace-nowrap">
+                    <a href="https://www.nist.gov/cyberframework" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-700 hover:underline">NIST CSF 2.0</a>
+                  </td>
+                  <td class="py-2 text-slate-600">Govern, Identify, Protect, Detect, Respond, Recover</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- 3. ISO/IEC 27001:2022 -->
+        <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/50 avoid-break">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="text-base font-bold text-slate-900">3. ISO/IEC 27001:2022</h3>
+            <a href="https://www.iso.org/standard/27001" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-indigo-600 hover:underline">
+              เปิดเอกสาร ↗
+            </a>
+          </div>
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700"><strong>A.5.15</strong> Access Control</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700"><strong>A.5.16</strong> Identity Mgmt</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700"><strong>A.5.17</strong> Auth Info</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700"><strong>A.5.18</strong> Access Rights</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700"><strong>A.5.23</strong> Cloud Security</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700"><strong>A.8.2</strong> Privileged Access</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700"><strong>A.8.3</strong> Access Restriction</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700"><strong>A.8.9</strong> Config Mgmt</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700"><strong>A.8.15</strong> Logging</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700"><strong>A.8.16</strong> Monitoring</span>
+            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-slate-700"><strong>A.8.24</strong> Cryptography</span>
+          </div>
+        </div>
+
+        <!-- 4. NCSA Standards (Thailand) -->
+        <div class="rounded-2xl border border-slate-200 p-5 bg-slate-50/50 avoid-break">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <h3 class="text-base font-bold text-slate-900">4. NCSA Standards (Thailand)</h3>
+            <a href="https://www.ncsa.or.th/standards" target="_blank" rel="noopener noreferrer" class="text-xs font-semibold text-indigo-600 hover:underline">
+              หน้ามาตรฐานทั้งหมด ↗
+            </a>
+          </div>
+          <ul class="space-y-3 text-xs sm:text-sm">
+            <li>
+              <a href="https://drive.ncsa.or.th/public.php/dav/files/Le37SrkAWo97q6g/?accept=pdf" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-700 hover:underline">
+                AI Security Guidelines ↗
+              </a>
+              <p class="text-slate-500 text-xs mt-0.5">แนวปฏิบัติความมั่นคงปลอดภัยสำหรับการใช้ AI / AI Agents โดย NCSA (PDF)</p>
+            </li>
+            <li>
+              <a href="https://drive.ncsa.or.th/public.php/dav/files/KcMsCNCWEDoZm9K/?accept=pdf" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-700 hover:underline">
+                Zero Trust ↗
+              </a>
+              <p class="text-slate-500 text-xs mt-0.5">แนวทาง Zero Trust Architecture โดย NCSA ประกอบการออกแบบการเข้าถึงระบบ (PDF)</p>
+            </li>
+          </ul>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- INTERACTIVE VISUALIZER SCRIPT                                         -->
+  <!-- ===================================================================== -->
+  <script>
+    const NODE_DETAILS = {
+      webapp: {
+        title: 'Web App (Layer 3)',
+        badge: 'Service Layer',
+        badgeColor: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        role: 'เว็บแอปหรือ BFF ที่ต้องเรียก AI มาช่วยตอบคำถามให้ User',
+        credentials: 'ถือแค่ Router BaseURL + Router Key A (rtr_webapp_A) ไม่เคยเห็น Provider Key จริง',
+        guardrails: [
+          'ห้ามฝัง API Key ไว้ใน Client-side JS เด็ดขาด ต้องยิงผ่าน Backend/BFF',
+          'แยก Router Key ของตัวเอง ไม่ใช้ปนกับ Backend หรือ Agent อื่น',
+          'ถ้าโดนแฮก คนคุม Key แค่กด Revoke Key A ทิ้ง แล้วออกใหม่ จบในคลิกเดียว (gg ez)'
+        ],
+        edges: ['edge-webapp-router']
+      },
+      backend: {
+        title: 'Backend Service (Layer 3)',
+        badge: 'Service Layer',
+        badgeColor: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        role: 'Core API หรือ Worker หลังบ้านที่เรียก AI ไปสรุปข้อมูลหรือเชื่อม Workflow',
+        credentials: 'ถือเฉพาะ Router Key B (rtr_backend_B) ที่ล็อกสิทธิ์ให้เรียกได้เฉพาะ Model ที่จำเป็น',
+        guardrails: [
+          'กรองหรือ Mask ข้อมูล PII และข้อมูลลับก่อนส่งเข้า Prompt เสมอ',
+          'ตั้ง Rate Limit และ Budget Cap แยกเฉพาะ Service นี้ กันบั๊กลูปยิงจนงบหมด'
+        ],
+        edges: ['edge-backend-router']
+      },
+      agent: {
+        title: 'AI Agent (Layer 3)',
+        badge: 'Service Layer',
+        badgeColor: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        role: 'ระบบอัตโนมัติที่อาจยิง LLM หลายรอบต่อเนื่องในงานเดียว',
+        credentials: 'ถือเฉพาะ Router Key C (rtr_agent_C) พร้อมโควต้า Token ที่คุมไว้ชัดเจน',
+        guardrails: [
+          'Agent มีโอกาสยิง Loop รัวๆ สูง ต้องมี Hard Limit ที่ตัว AI Router เสมอ',
+          'แยก Environment (Dev / Staging / Prod) คนละ Key กัน'
+        ],
+        edges: ['edge-agent-router']
+      },
+      router: {
+        title: 'AI Router / Gateway (Layer 2)',
+        badge: 'Control Plane',
+        badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        role: 'ตัวกลาง (Proxy) เช่น OrcaRouter Lite หรือ OpenRouter ที่รับ Request จากทุก Service แล้วส่งต่อให้ Provider',
+        credentials: 'ดึง Provider Key จริงจาก Secrets Manager แล้วออก Router Key แยกแจกให้ Services แทน',
+        guardrails: [
+          'Router คือเป้าใหญ่ (High-Value Target) ถ้าโดนยึด ต้องถือว่า Provider Keys ข้างในเสี่ยงหมด',
+          'IP Allowlist กันกรณี Router โดนยึดไม่ได้ เพราะโจรยิงออกจาก IP ของ Router เอง',
+          'ระวังเป็น Single Point of Failure ต้องดูเรื่อง HA / Backup ให้เหมาะกับองค์กร'
+        ],
+        edges: [
+          'edge-webapp-router', 'edge-backend-router', 'edge-agent-router',
+          'edge-secrets-router', 'edge-router-langfuse',
+          'edge-router-openai', 'edge-router-gemini', 'edge-router-anthropic'
+        ]
+      },
+      secrets: {
+        title: 'Secrets Manager / Vault (Layer 2)',
+        badge: 'Secret Storage',
+        badgeColor: 'bg-amber-50 text-amber-700 border-amber-200',
+        role: 'ที่เก็บ Secret สำหรับ Apps / Services โดยเฉพาะ (แยกจาก Password Manager ของคน)',
+        credentials: 'เก็บ Provider API Keys จริงแบบเข้ารหัส แล้ว Inject ให้ AI Router ตอนรัน',
+        guardrails: [
+          'ห้ามแปะ Provider Key เป็น Plaintext ในไฟล์ Config หรือ .env บน Git เด็ดขาด',
+          'เปิด Audit Logs ดูได้ว่า Service ไหนดึง Secret ไปตอนไหน'
+        ],
+        edges: ['edge-secrets-router']
+      },
+      langfuse: {
+        title: 'Observability / Langfuse (Layer 2)',
+        badge: 'Monitoring & Audit',
+        badgeColor: 'bg-sky-50 text-sky-700 border-sky-200',
+        role: 'ตัวดัก Logs / Traces ส่องดูว่า Service ไหนเรียก Model อะไร ใช้ Token ไปเท่าไหร่',
+        credentials: 'ไม่ต้องถือ Provider Key จริง รับเฉพาะ Metadata / Trace จากตัว AI Router',
+        guardrails: [
+          'ระวัง! เก็บ Prompt/Response ลง Logs เท่ากับสร้างแหล่งรวมข้อมูลลับเพิ่มอีกที่',
+          'ทำ Masking PII, ห้ามเก็บ API Key ลง Log และตั้งเวลาลบ Log ให้ชัด'
+        ],
+        edges: ['edge-router-langfuse']
+      },
+      openai: {
+        title: 'OpenAI Provider (Layer 1)',
+        badge: 'Provider Key',
+        badgeColor: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        role: 'ผู้ให้บริการ Model ต้นทาง คุมสิทธิ์โดยคนกลุ่มน้อย (DevOps / Lead Dev) เท่านั้น',
+        credentials: 'Provider Key จริง (sk-proj-...) ที่ผูกกับ Billing ขององค์กรโดยตรง',
+        guardrails: [
+          'ตั้ง Budget Limit + Billing Alert แจ้งเตือนทันทีถ้ายอดพุ่งผิดปกติ',
+          'แยก Project Key ตาม Environment ไม่ใช้ Key เดียวทั้งบริษัท',
+          'เช็กเงื่อนไขข้อมูลว่า Provider ไม่เอาข้อมูลเราไป Train ต่อ'
+        ],
+        edges: ['edge-router-openai']
+      },
+      gemini: {
+        title: 'Google Gemini Provider (Layer 1)',
+        badge: 'Provider Key',
+        badgeColor: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        role: 'ผู้ให้บริการ Model ต้นทาง (Gemini) คุมผ่าน Cloud Project / IAM โดยคนคุม Key',
+        credentials: 'Provider Key จริง (AIzaSy-...) หรือ Workload Identity',
+        guardrails: [
+          'จำกัด API Restrictions ให้เรียกได้เฉพาะ Gemini API ที่จำเป็น',
+          'ตั้ง Quota และ Budget Alert ระดับ Project ให้เรียบร้อยก่อนปล่อยใช้'
+        ],
+        edges: ['edge-router-gemini']
+      },
+      anthropic: {
+        title: 'Anthropic Provider (Layer 1)',
+        badge: 'Provider Key',
+        badgeColor: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        role: 'ผู้ให้บริการ Model ต้นทาง (Claude) จัดการผ่าน Workspace โดย DevOps / Tech Lead',
+        credentials: 'Provider Key จริง (sk-ant-...) แยกตาม Workspace',
+        guardrails: [
+          'ตั้ง Spend Limit รายเดือนระดับ Workspace',
+          'เตรียมแผน Revoke และ Rotate Key ไว้เลย ไม่ต้องรอเกิดเหตุค่อยคิด'
+        ],
+        edges: ['edge-router-anthropic']
+      }
+    };
+
+    const FLOW_STEPS = [
+      {
+        step: 1,
+        title: 'Dev งอก Service ใหม่ ขอใช้ Model',
+        actor: 'Developer (Layer 3)',
+        desc: 'Dev บอกว่า "เอ้ย Web App ฉันต้องเรียก AI Agents ตัวนั้นตัวนี้" โดยแจ้งให้ชัดว่าใช้ Model ไหน, Env อะไร และมีข้อมูลลับ/PII วิ่งผ่านมั้ย',
+        highlightNodes: ['webapp'],
+        highlightEdges: [],
+        showPackets: false
+      },
+      {
+        step: 2,
+        title: 'คนคุม Key สร้าง Provider Key + ตั้ง Restriction',
+        actor: 'DevOps / Lead (Layer 1)',
+        desc: 'คนคุม Provider Key สร้าง Key ใหม่ที่หน้า Provider พร้อมตั้ง Budget Alert, Quota และ Restriction เท่าที่ Provider เจ้านั้นรองรับ (เช็ก Docs ก่อน)',
+        highlightNodes: ['openai', 'gemini'],
+        highlightEdges: [],
+        showPackets: false
+      },
+      {
+        step: 3,
+        title: 'ยัด Provider Key เข้า Router ผ่าน Secrets Manager',
+        actor: 'DevOps / Lead (Layer 2)',
+        desc: 'เก็บ Provider Key จริงลง Secrets Manager แล้ว Inject เข้า AI Router (ไม่แปะ Plaintext ใน Config) เพื่อให้ Router ทำหน้าที่ Proxy ให้',
+        highlightNodes: ['secrets', 'router', 'openai', 'gemini'],
+        highlightEdges: ['edge-secrets-router', 'edge-router-openai', 'edge-router-gemini'],
+        showPackets: false
+      },
+      {
+        step: 4,
+        title: 'Router ออก BaseURL + Router Key แยกให้ Service',
+        actor: 'AI Router (Layer 2)',
+        desc: 'AI Router สร้าง BaseURL และออก Router Key เฉพาะตัว (rtr_webapp_A) พร้อมตั้ง Rate Limit แยกเฉพาะ Web App ไม่ใช้ปนกับใคร',
+        highlightNodes: ['router'],
+        highlightEdges: ['edge-webapp-router'],
+        showPackets: false
+      },
+      {
+        step: 5,
+        title: 'Dev เอาไป Plug กับ Service',
+        actor: 'Developer (Layer 3)',
+        desc: 'Dev รับ BaseURL กับ rtr_webapp_A ไปเสียบใน Web App แล้วใช้งานได้เลย ตัว Service ไม่เคยรู้หรือถือ Provider Key จริงเลย',
+        highlightNodes: ['webapp', 'router'],
+        highlightEdges: ['edge-webapp-router'],
+        showPackets: false
+      },
+      {
+        step: 6,
+        title: 'Request วิ่งจริง + ดัก Logs ครบจบ',
+        actor: 'Live Traffic (All Layers)',
+        desc: 'Web App ยิงเข้า Router -> Router เช็ก Rate Limit + ส่ง Logs ไป Langfuse (Mask PII แล้ว) -> Proxy ไป OpenAI ด้วย Key จริง -> ส่งคำตอบกลับเนียนๆ',
+        highlightNodes: ['webapp', 'router', 'langfuse', 'openai'],
+        highlightEdges: ['edge-webapp-router', 'edge-router-langfuse', 'edge-router-openai'],
+        showPackets: true
+      }
+    ];
+
+    let state = {
+      mode: 'arch',
+      selectedNode: 'router',
+      flowStep: 1,
+      autoPlayTimer: null,
+      simScenario: 'service',
+      simFixed: false
+    };
+
+    const ALL_NODES = ['webapp', 'backend', 'agent', 'secrets', 'router', 'langfuse', 'openai', 'gemini', 'anthropic'];
+    const ALL_EDGES = [
+      'edge-webapp-router', 'edge-backend-router', 'edge-agent-router',
+      'edge-secrets-router', 'edge-router-langfuse',
+      'edge-router-openai', 'edge-router-gemini', 'edge-router-anthropic'
+    ];
+
+    function setMode(mode) {
+      stopAutoPlay();
+      state.mode = mode;
+      state.simFixed = false;
+
+      document.querySelectorAll('.mode-tab').forEach(btn => {
+        btn.classList.remove('bg-white', 'text-slate-900', 'shadow-sm');
+        btn.classList.add('text-slate-600', 'hover:text-slate-900');
+      });
+      const activeBtn = document.getElementById('tab-' + mode);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-white', 'text-slate-900', 'shadow-sm');
+        activeBtn.classList.remove('text-slate-600', 'hover:text-slate-900');
+      }
+
+      renderAll();
+    }
+
+    function selectNode(nodeId) {
+      if (state.mode !== 'arch') {
+        setMode('arch');
+      }
+      state.selectedNode = nodeId;
+      renderAll();
+    }
+
+    function setFlowStep(step) {
+      state.flowStep = Math.max(1, Math.min(FLOW_STEPS.length, step));
+      renderAll();
+    }
+
+    function toggleAutoPlay() {
+      if (state.autoPlayTimer) {
+        stopAutoPlay();
+        renderLeftPanel();
+      } else {
+        state.autoPlayTimer = setInterval(() => {
+          state.flowStep = state.flowStep >= FLOW_STEPS.length ? 1 : state.flowStep + 1;
+          renderAll();
+        }, 2800);
+        renderLeftPanel();
+      }
+    }
+
+    function stopAutoPlay() {
+      if (state.autoPlayTimer) {
+        clearInterval(state.autoPlayTimer);
+        state.autoPlayTimer = null;
+      }
+    }
+
+    function setSimScenario(scenario) {
+      state.simScenario = scenario;
+      state.simFixed = false;
+      renderAll();
+    }
+
+    function triggerSimFix() {
+      state.simFixed = !state.simFixed;
+      renderAll();
+    }
+
+    function renderAll() {
+      resetDiagramVisuals();
+      const svgWrap = document.getElementById('svg-stage-wrapper');
+      const iframeWrap = document.getElementById('iframe-stage-wrapper');
+      if (state.mode === 'scale') {
+        svgWrap.classList.add('hidden');
+        iframeWrap.classList.remove('hidden');
+        setStageHeader(
+          'Mode 4: Designed to Scale',
+          'Interactive Embed จาก qu33n1x.github.io/67',
+          '● EXTERNAL EMBED',
+          'info'
+        );
+      } else {
+        svgWrap.classList.remove('hidden');
+        iframeWrap.classList.add('hidden');
+        if (state.mode === 'arch') {
+          renderArchMode();
+        } else if (state.mode === 'flow') {
+          renderFlowMode();
+        } else if (state.mode === 'sim') {
+          renderSimMode();
+        }
+      }
+      renderLeftPanel();
+    }
+
+    function resetDiagramVisuals() {
+      document.getElementById('edges-standard').classList.remove('hidden');
+      document.getElementById('layer2-nodes').classList.remove('hidden');
+      document.getElementById('edges-direct').classList.add('hidden');
+      document.getElementById('norouter-banner').classList.add('hidden');
+      document.getElementById('packets-layer').classList.add('hidden');
+
+      document.getElementById('keytxt-webapp').textContent = 'key: rtr_webapp_A';
+      document.getElementById('keytxt-backend').textContent = 'key: rtr_backend_B';
+      document.getElementById('keytxt-agent').textContent = 'key: rtr_agent_C';
+      document.getElementById('keytxt-openai').textContent = 'sk-proj-REAL-OPENAI';
+      document.getElementById('keytxt-gemini').textContent = 'AIzaSy-REAL-GEMINI';
+      document.getElementById('keytxt-anthropic').textContent = 'sk-ant-REAL-CLAUDE';
+
+      ALL_NODES.forEach(id => {
+        const g = document.getElementById('node-' + id);
+        const box = document.getElementById('box-' + id);
+        const dot = document.getElementById('dot-' + id);
+        const pulse = document.getElementById('pulse-' + id);
+        g.classList.remove('dimmed');
+        box.setAttribute('fill', '#ffffff');
+        box.setAttribute('stroke', id === 'router' ? '#10b981' : (['openai', 'gemini', 'anthropic'].includes(id) ? '#a5b4fc' : '#cbd5e1'));
+        box.setAttribute('stroke-width', id === 'router' ? '2.2' : '1.8');
+        box.removeAttribute('stroke-dasharray');
+        dot.setAttribute('fill', '#10b981');
+        pulse.setAttribute('stroke', 'transparent');
+        pulse.classList.remove('pulse-ring-red', 'pulse-ring-blue');
+      });
+
+      ALL_EDGES.forEach(id => {
+        const e = document.getElementById(id);
+        e.setAttribute('stroke', '#cbd5e1');
+        e.setAttribute('stroke-width', '2.2');
+        e.setAttribute('marker-end', 'url(#arrow-slate)');
+        e.classList.remove('flow-active', 'flow-danger');
+        if (id === 'edge-secrets-router' || id === 'edge-router-langfuse') {
+          e.setAttribute('stroke-dasharray', '4 4');
+        } else {
+          e.removeAttribute('stroke-dasharray');
+        }
+      });
+    }
+
+    function setNodeStatus(id, status) {
+      const box = document.getElementById('box-' + id);
+      const dot = document.getElementById('dot-' + id);
+      const pulse = document.getElementById('pulse-' + id);
+      if (status === 'compromised') {
+        box.setAttribute('fill', '#fff1f2');
+        box.setAttribute('stroke', '#e11d48');
+        box.setAttribute('stroke-width', '2.5');
+        dot.setAttribute('fill', '#e11d48');
+        pulse.setAttribute('stroke', '#fb7185');
+        pulse.classList.add('pulse-ring-red');
+      } else if (status === 'risk') {
+        box.setAttribute('fill', '#fffbeb');
+        box.setAttribute('stroke', '#d97706');
+        box.setAttribute('stroke-width', '2.3');
+        dot.setAttribute('fill', '#f59e0b');
+      } else if (status === 'revoked') {
+        box.setAttribute('fill', '#f8fafc');
+        box.setAttribute('stroke', '#94a3b8');
+        box.setAttribute('stroke-dasharray', '6 4');
+        dot.setAttribute('fill', '#94a3b8');
+      } else if (status === 'selected') {
+        box.setAttribute('stroke', '#4f46e5');
+        box.setAttribute('stroke-width', '2.6');
+        pulse.setAttribute('stroke', '#818cf8');
+        pulse.classList.add('pulse-ring-blue');
+      }
+    }
+
+    function setEdgeStyle(id, style) {
+      const e = document.getElementById(id);
+      if (!e) return;
+      if (style === 'active') {
+        e.setAttribute('stroke', '#4f46e5');
+        e.setAttribute('stroke-width', '2.6');
+        e.setAttribute('marker-end', 'url(#arrow-indigo)');
+        e.classList.add('flow-active');
+      } else if (style === 'danger') {
+        e.setAttribute('stroke', '#e11d48');
+        e.setAttribute('stroke-width', '2.6');
+        e.setAttribute('marker-end', 'url(#arrow-rose)');
+        e.classList.add('flow-danger');
+      }
+    }
+
+    function setStageHeader(badge, hint, pillText, pillTone) {
+      document.getElementById('stage-badge').textContent = badge;
+      document.getElementById('stage-hint').textContent = hint;
+      const pill = document.getElementById('stage-status-pill');
+      pill.textContent = pillText;
+      pill.className = 'text-xs font-mono-code px-2.5 py-1 rounded-full border font-medium ';
+      if (pillTone === 'danger') {
+        pill.className += 'bg-rose-50 text-rose-700 border-rose-200';
+      } else if (pillTone === 'risk') {
+        pill.className += 'bg-amber-50 text-amber-700 border-amber-200';
+      } else if (pillTone === 'info') {
+        pill.className += 'bg-indigo-50 text-indigo-700 border-indigo-200';
+      } else {
+        pill.className += 'bg-emerald-50 text-emerald-700 border-emerald-200';
+      }
+    }
+
+    function renderArchMode() {
+      setStageHeader(
+        'Mode 1: 3-Layer Architecture',
+        'คลิกที่กล่องไหนก็ได้เพื่อดูหน้าที่กับ Key ที่ถืออยู่',
+        '● SYSTEM HEALTHY',
+        'safe'
+      );
+      const sel = state.selectedNode;
+      if (sel && NODE_DETAILS[sel]) {
+        setNodeStatus(sel, 'selected');
+        NODE_DETAILS[sel].edges.forEach(eId => setEdgeStyle(eId, 'active'));
+      }
+    }
+
+    function renderFlowMode() {
+      const stepData = FLOW_STEPS[state.flowStep - 1];
+      setStageHeader(
+        'Mode 2: Step ' + stepData.step + ' / ' + FLOW_STEPS.length,
+        stepData.title,
+        '● STEP ' + stepData.step + ': ' + stepData.actor.toUpperCase(),
+        'info'
+      );
+      ALL_NODES.forEach(id => {
+        if (!stepData.highlightNodes.includes(id)) {
+          document.getElementById('node-' + id).classList.add('dimmed');
+        } else {
+          setNodeStatus(id, 'selected');
+        }
+      });
+      stepData.highlightEdges.forEach(eId => setEdgeStyle(eId, 'active'));
+      if (stepData.showPackets) {
+        document.getElementById('packets-layer').classList.remove('hidden');
+      }
+    }
+
+    function renderSimMode() {
+      if (state.simScenario === 'norouter') {
+        document.getElementById('edges-standard').classList.add('hidden');
+        document.getElementById('layer2-nodes').classList.add('hidden');
+        document.getElementById('edges-direct').classList.remove('hidden');
+        document.getElementById('norouter-banner').classList.remove('hidden');
+
+        document.getElementById('keytxt-webapp').textContent = 'sk-proj-REAL-OPENAI (!)';
+        document.getElementById('keytxt-backend').textContent = 'sk-proj-REAL-OPENAI (!)';
+        document.getElementById('keytxt-agent').textContent = 'sk-proj-REAL-OPENAI (!)';
+
+        if (!state.simFixed) {
+          setStageHeader('Simulator: ไม่มี Router (ยิงตรง)', 'Web App โดนแฮก -> Provider Key จริงหลุด -> พังทั้งองค์กร!', '● CRITICAL: FULL BREACH', 'danger');
+          setNodeStatus('webapp', 'compromised');
+          setNodeStatus('backend', 'risk');
+          setNodeStatus('agent', 'risk');
+          setNodeStatus('openai', 'compromised');
+          setNodeStatus('gemini', 'risk');
+          setNodeStatus('anthropic', 'risk');
+        } else {
+          setStageHeader('Simulator: กู้คืนแบบไม่มี Router', 'ต้อง Revoke Key จริง แล้วไล่แก้ Env + Deploy ใหม่ทุก Service!', '● RECOVERING (HIGH DOWNTIME)', 'risk');
+          ['webapp', 'backend', 'agent'].forEach(id => setNodeStatus(id, 'revoked'));
+          document.getElementById('keytxt-openai').textContent = 'sk-proj-ROTATED-v2';
+          setNodeStatus('openai', 'selected');
+        }
+      } else if (state.simScenario === 'service') {
+        if (!state.simFixed) {
+          setStageHeader('Simulator: Service โดนแฮก (มี Router)', 'Web App โดนเจาะ -> หลุดแค่ Router Key A ตัวเดียว ตัวอื่นยังปลอดภัย', '● CONTAINED: KEY A LEAKED', 'danger');
+          setNodeStatus('webapp', 'compromised');
+          setEdgeStyle('edge-webapp-router', 'danger');
+          document.getElementById('keytxt-webapp').textContent = 'LEAKED: rtr_webapp_A';
+        } else {
+          setStageHeader('Simulator: Revoke & Rotate Key A สำเร็จ!', 'ตัดสิทธิ์ Key A แล้วออก Key A-v2 ทันที Provider Key จริงไม่กระเทือน (gg ez)', '● RESOLVED: BLAST CONTAINED', 'safe');
+          setNodeStatus('webapp', 'selected');
+          setEdgeStyle('edge-webapp-router', 'active');
+          document.getElementById('keytxt-webapp').textContent = 'ROTATED: rtr_webapp_A_v2';
+        }
+      } else if (state.simScenario === 'router') {
+        if (!state.simFixed) {
+          setStageHeader('Simulator: Router โดนยึด (High-Value Target)', 'โจรยิงออกจาก IP ของ Router เอง (IP Allowlist กันไม่ได้!) -> Provider Keys เสี่ยงหมด', '● HIGH ALERT: ROUTER COMPROMISED', 'danger');
+          setNodeStatus('router', 'compromised');
+          setNodeStatus('openai', 'risk');
+          setNodeStatus('gemini', 'risk');
+          setNodeStatus('anthropic', 'risk');
+          setEdgeStyle('edge-router-openai', 'danger');
+          setEdgeStyle('edge-router-gemini', 'danger');
+          setEdgeStyle('edge-router-anthropic', 'danger');
+        } else {
+          setStageHeader('Simulator: กู้คืนเสร็จแล้ว', 'Revoke & Rotate Provider Keys ทั้งหมด + Rebuild Router ใหม่จาก Clean Config', '● REBUILT & ROTATED', 'safe');
+          setNodeStatus('router', 'selected');
+          setNodeStatus('secrets', 'selected');
+          document.getElementById('keytxt-openai').textContent = 'sk-proj-ROTATED-v2';
+          document.getElementById('keytxt-gemini').textContent = 'AIzaSy-ROTATED-v2';
+          document.getElementById('keytxt-anthropic').textContent = 'sk-ant-ROTATED-v2';
+          setEdgeStyle('edge-secrets-router', 'active');
+        }
+      }
+    }
+
+    function renderLeftPanel() {
+      const container = document.getElementById('left-panel-content');
+
+      if (state.mode === 'arch') {
+        const d = NODE_DETAILS[state.selectedNode];
+        container.innerHTML =
+          '<div class="flex items-center justify-between gap-2 mb-3">' +
+            '<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold border ' + d.badgeColor + '">' + d.badge + '</span>' +
+            '<span class="text-[11px] font-mono-code text-slate-400">NODE INSPECTOR</span>' +
+          '</div>' +
+          '<h3 class="text-lg font-bold text-slate-900 mb-2">' + d.title + '</h3>' +
+          '<p class="text-sm text-slate-600 leading-relaxed mb-4">' + d.role + '</p>' +
+          '<div class="space-y-3.5">' +
+            '<div class="p-3 rounded-xl bg-slate-50 border border-slate-200/80">' +
+              '<div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">ถือ Key อะไรอยู่</div>' +
+              '<div class="text-xs sm:text-sm text-slate-800 font-medium leading-relaxed">' + d.credentials + '</div>' +
+            '</div>' +
+            '<div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200/80">' +
+              '<div class="text-xs font-semibold text-amber-800 uppercase tracking-wider mb-2">ข้อควรระวัง</div>' +
+              '<ul class="space-y-1.5 text-xs sm:text-sm text-amber-950/90 list-disc pl-4">' +
+                d.guardrails.map(g => '<li>' + g + '</li>').join('') +
+              '</ul>' +
+            '</div>' +
+          '</div>';
+      } else if (state.mode === 'flow') {
+        const cur = FLOW_STEPS[state.flowStep - 1];
+        const isPlaying = Boolean(state.autoPlayTimer);
+        container.innerHTML =
+          '<div class="flex items-center justify-between mb-3">' +
+            '<span class="text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-md">Step ' + cur.step + ' of ' + FLOW_STEPS.length + '</span>' +
+            '<button onclick="toggleAutoPlay()" class="text-xs font-medium px-2.5 py-1 rounded-lg border transition-colors ' + (isPlaying ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-slate-100 text-slate-700 border-slate-200 hover:bg-slate-200') + '">' +
+              (isPlaying ? '⏸ หยุดเล่น' : '▶ Auto-Play') +
+            '</button>' +
+          '</div>' +
+          '<div class="grid grid-cols-6 gap-1.5 mb-4">' +
+            FLOW_STEPS.map(s => '<button onclick="setFlowStep(' + s.step + ')" class="h-2 rounded-full transition-all ' + (s.step === cur.step ? 'bg-indigo-600' : (s.step < cur.step ? 'bg-indigo-300' : 'bg-slate-200 hover:bg-slate-300')) + '" title="Step ' + s.step + '"></button>').join('') +
+          '</div>' +
+          '<div class="text-xs font-mono-code text-indigo-600 font-semibold mb-1">' + cur.actor + '</div>' +
+          '<h3 class="text-lg font-bold text-slate-900 mb-2">' + cur.title + '</h3>' +
+          '<p class="text-sm text-slate-600 leading-relaxed mb-5 min-h-[84px]">' + cur.desc + '</p>' +
+          '<div class="flex items-center justify-between gap-2 pt-3 border-t border-slate-100">' +
+            '<button onclick="setFlowStep(' + (cur.step - 1) + ')" ' + (cur.step === 1 ? 'disabled' : '') + ' class="px-4 py-2 rounded-xl text-sm font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors">← ย้อนกลับ</button>' +
+            '<button onclick="setFlowStep(' + (cur.step === FLOW_STEPS.length ? 1 : cur.step + 1) + ')" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-900 text-white hover:bg-slate-800 transition-colors shadow-sm">' + (cur.step === FLOW_STEPS.length ? 'เริ่มใหม่ ↺' : 'ถัดไป →') + '</button>' +
+          '</div>';
+      } else if (state.mode === 'sim') {
+        const sc = state.simScenario;
+        const fixed = state.simFixed;
+        let detailHtml = '';
+
+        if (sc === 'norouter') {
+          detailHtml =
+            '<div class="p-3.5 rounded-xl ' + (fixed ? 'bg-amber-50 border-amber-200' : 'bg-rose-50 border-rose-200') + ' border mb-4">' +
+              '<div class="font-bold text-sm ' + (fixed ? 'text-amber-900' : 'text-rose-900') + ' mb-1">' + (fixed ? 'แก้ได้... แต่เหนื่อยและล่มทั้งระบบ!' : 'ผลกระทบ: ชิบหายวายป่วง (Full Blast Radius)') + '</div>' +
+              '<p class="text-xs sm:text-sm ' + (fixed ? 'text-amber-800' : 'text-rose-800') + ' leading-relaxed">' +
+                (fixed ? 'พอสั่ง Revoke Provider Key จริงปุ๊บ ทั้ง Backend และ AI Agent ที่ใช้ Key เดียวกันก็พังหมด ต้องไล่แก้ Env และ Redeploy ทุก Service ทีละตัว' : 'Web App โดนแฮกแล้วได้ Provider Key จริงไป โจรเอาไปผลาญงบทั้งองค์กรได้เลย แถมกระทบทุก Service ที่แชร์ Key เดียวกัน') +
+              '</p>' +
+            '</div>' +
+            '<button onclick="triggerSimFix()" class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold transition-all shadow-sm ' + (fixed ? 'bg-slate-200 text-slate-800 hover:bg-slate-300' : 'bg-rose-600 text-white hover:bg-rose-700') + '">' +
+              (fixed ? '↺ จำลองตอนโดนแฮกอีกครั้ง' : 'ลองแก้ปัญหา (Revoke Key จริง)') +
+            '</button>';
+        } else if (sc === 'service') {
+          detailHtml =
+            '<div class="p-3.5 rounded-xl ' + (fixed ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200') + ' border mb-4">' +
+              '<div class="font-bold text-sm ' + (fixed ? 'text-emerald-900' : 'text-rose-900') + ' mb-1">' + (fixed ? 'จบใน 1 คลิก! (gg ez pz)' : 'ผลกระทบ: จำกัดวงแค่ Web App ตัวเดียว') + '</div>' +
+              '<p class="text-xs sm:text-sm ' + (fixed ? 'text-emerald-800' : 'text-rose-800') + ' leading-relaxed">' +
+                (fixed ? 'Revoke Key A ทิ้ง แล้วออก rtr_webapp_A_v2 ใหม่ทันที Backend, AI Agent และ Provider Key จริงยังทำงานปกติ ไม่มี Downtime' : 'Web App โดนแฮก โจรได้ไปแค่ Router Key A ที่โดนล็อก Rate Limit ไว้ ไม่ได้ Provider Key จริง Service อื่นยังเขียวปลอดภัย') +
+              '</p>' +
+            '</div>' +
+            '<button onclick="triggerSimFix()" class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold transition-all shadow-sm ' + (fixed ? 'bg-slate-200 text-slate-800 hover:bg-slate-300' : 'bg-emerald-600 text-white hover:bg-emerald-700') + '">' +
+              (fixed ? '↺ จำลองเหตุการณ์อีกครั้ง' : 'Revoke & Rotate Key A ทันที') +
+            '</button>';
+        } else {
+          detailHtml =
+            '<div class="p-3.5 rounded-xl ' + (fixed ? 'bg-emerald-50 border-emerald-200' : 'bg-amber-50 border-amber-200') + ' border mb-4">' +
+              '<div class="font-bold text-sm ' + (fixed ? 'text-emerald-900' : 'text-amber-900') + ' mb-1">' + (fixed ? 'กู้คืนระบบสำเร็จ (Clean Rebuild)' : 'ระวัง! IP Allowlist กันตรงนี้ไม่ได้') + '</div>' +
+              '<p class="text-xs sm:text-sm ' + (fixed ? 'text-emerald-800' : 'text-amber-800') + ' leading-relaxed">' +
+                (fixed ? 'สั่ง Revoke/Rotate Provider Keys ทั้งหมด + ตรวจ Usage Logs + Rebuild Router ใหม่จาก Clean Config เรียบร้อย กลับมาปลอดภัยแล้ว' : 'พอ Router โดนยึด โจรก็ยิงออกผ่าน IP ของตัว Router เองได้ ต้องถือว่า Provider Keys ทั้งหมดเสี่ยง แล้วรีบ Rotate ทันที') +
+              '</p>' +
+            '</div>' +
+            '<button onclick="triggerSimFix()" class="w-full py-2.5 px-4 rounded-xl text-sm font-semibold transition-all shadow-sm ' + (fixed ? 'bg-slate-200 text-slate-800 hover:bg-slate-300' : 'bg-slate-900 text-white hover:bg-slate-800') + '">' +
+              (fixed ? '↺ จำลองเหตุการณ์อีกครั้ง' : 'รัน Incident Response (Rotate + Rebuild)') +
+            '</button>';
+        }
+
+        container.innerHTML =
+          '<div class="flex items-center justify-between mb-3">' +
+            '<span class="text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-2.5 py-0.5 rounded-md">Blast Radius Simulator</span>' +
+            '<span class="text-[11px] font-mono-code text-slate-400">ASSUME BREACH</span>' +
+          '</div>' +
+          '<h3 class="text-lg font-bold text-slate-900 mb-3">เลือกสถานการณ์จำลองตอนหลุด</h3>' +
+          '<div class="flex flex-col gap-2 mb-4">' +
+            '<button onclick="setSimScenario(\'norouter\')" class="text-left p-3 rounded-xl border text-xs sm:text-sm transition-all ' + (sc === 'norouter' ? 'bg-rose-50/70 border-rose-400 ring-1 ring-rose-300 font-semibold text-slate-900' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50') + '">1. แบบไม่มี Router (ยิงตรง) พังทั้งองค์กร</button>' +
+            '<button onclick="setSimScenario(\'service\')" class="text-left p-3 rounded-xl border text-xs sm:text-sm transition-all ' + (sc === 'service' ? 'bg-indigo-50/70 border-indigo-400 ring-1 ring-indigo-300 font-semibold text-slate-900' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50') + '">2. Service โดนแฮก (มี Router) ตัดสิทธิ์ไว gg ez</button>' +
+            '<button onclick="setSimScenario(\'router\')" class="text-left p-3 rounded-xl border text-xs sm:text-sm transition-all ' + (sc === 'router' ? 'bg-amber-50/70 border-amber-400 ring-1 ring-amber-300 font-semibold text-slate-900' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50') + '">3. Router โดนยึด (High-Value Target)</button>' +
+          '</div>' +
+          detailHtml;
+      } else if (state.mode === 'scale') {
+        container.innerHTML =
+          '<div class="flex items-center justify-between gap-2 mb-3">' +
+            '<span class="inline-flex items-center px-2.5 py-0.5 rounded-md text-xs font-semibold border bg-sky-50 text-sky-700 border-sky-200">External Resource</span>' +
+            '<span class="text-[11px] font-mono-code text-slate-400">EMBED / LINK</span>' +
+          '</div>' +
+          '<h3 class="text-lg font-bold text-slate-900 mb-2">Designed to Scale</h3>' +
+          '<p class="text-sm text-slate-600 leading-relaxed mb-4">หน้า Interactive จาก <span class="font-mono-code text-xs bg-slate-100 px-1.5 py-0.5 rounded">qu33n1x.github.io/67</span> แสดงผลผ่าน iframe ด้านขวา ถ้าเบราว์เซอร์บล็อกหรืออยากดูเต็มจอ กดปุ่มด้านล่างเพื่อเปิดในแท็บใหม่ได้เลย</p>' +
+          '<a href="https://qu33n1x.github.io/67" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 transition-colors shadow-sm">' +
+            'เปิด Designed to Scale ในแท็บใหม่ ↗' +
+          '</a>';
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      setMode('arch');
+    });
+  </script>
+</body>
+</html>
